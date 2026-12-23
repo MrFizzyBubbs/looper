@@ -22473,7 +22473,7 @@ var args = Args.create("looper", "MrFizzyBubbs' full-day script", {
   major: Args.group("Major Options", {
     strategy: Args.string({
       help: "Farming strategy to use.",
-      options: [["auto", "Automatically choose based on game state"], ["garbo", "Farm meat using garbage-collector"], ["freecandy", "Farm Halloween candy using freecandy"], ["chrono", "Farm the TTT using chrono-collector"], ["crimbo", ""]],
+      options: [["auto", "Automatically choose based on game state"], ["garbo", "Farm meat using garbage-collector"], ["freecandy", "Farm Halloween candy using freecandy"], ["chrono", "Farm the TTT using chrono-collector"], ["crimbo", "Farm the Endless Hell Labyrinth using crimbo, then garbo"]],
       default: "auto"
     }),
     path: Args.string({
@@ -22511,6 +22511,10 @@ var args = Args.create("looper", "MrFizzyBubbs' full-day script", {
     batfellow: Args.boolean({
       help: "Whether to consider batfellow consumables.",
       default: true
+    }),
+    crimbotubpiles: Args.number({
+      help: "Only soak in a Hell Labyrinth tub if more than this many gem piles of its elements remain.",
+      default: 25
     }),
     skipholiday: Args.flag({
       help: "If given, ignore the fact that today is a holiday.",
@@ -23816,6 +23820,32 @@ function robotQuest() {
     ]
   };
 }
+;// ./src/paths/setup.ts
+
+
+var GIT_ERROR = /^(Failed to .*(project|file) |Could not .*project |Cannot (clone|find) )/;
+function gitUpdate() {
+  // KoLmafia sets _gitUpdated even if a project fails, and a later project can clear the error state,
+  // so the printed errors are the only reliable sign of a failure.
+  var errors = (0,external_kolmafia_.cliExecuteOutput)("git update").split("\n").map(line => line.trim()).filter(line => GIT_ERROR.test(line));
+  if (errors.length > 0) {
+    (0,dist_property.set)("_gitUpdated", false); // Try again on the next run
+    throw "git update failed:\n".concat(errors.join("\n"));
+  }
+}
+function setupQuest() {
+  return {
+    name: "Setup",
+    tasks: [{
+      name: "Git Update",
+      completed: () => (0,dist_property.get)("_gitUpdated", false),
+      do: gitUpdate,
+      limit: {
+        tries: 1
+      }
+    }]
+  };
+}
 // EXTERNAL MODULE: ./node_modules/libram/dist/resources/2024/AprilingBandHelmet.js
 var AprilingBandHelmet = __webpack_require__(438);
 ;// ./src/paths/smol.ts
@@ -24020,20 +24050,23 @@ function capitalize(word) {
 function getScriptName(command) {
   return capitalize(command.split(" ")[0]);
 }
+function garboNobarf(ascend) {
+  return {
+    name: "Garbo Nobarf",
+    completed: () => (0,dist_property.get)("_garboCompleted", "") !== "" && areOrgansFull() || isStooperDrunk(),
+    do: () => cliExecuteThrow("garbo nobarf ".concat(ascend ? "ascend" : "")),
+    limit: {
+      tries: 1
+    },
+    tracking: "Garbo"
+  };
+}
 function createNoBarfStrategy(command) {
   var overdrunk = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
   var scriptName = getScriptName(command);
   return {
     name: scriptName,
-    tasks: ascend => [{
-      name: "Garbo Nobarf",
-      completed: () => (0,dist_property.get)("_garboCompleted", "") !== "" && areOrgansFull() || isStooperDrunk(),
-      do: () => cliExecuteThrow("garbo nobarf ".concat(ascend ? "ascend" : "")),
-      limit: {
-        tries: 1
-      },
-      tracking: "Garbo"
-    }, {
+    tasks: ascend => [garboNobarf(ascend), {
       name: scriptName,
       completed: () => (0,external_kolmafia_.myAdventures)() === 0 || isStooperDrunk(),
       do: () => cliExecuteThrow(command),
@@ -24069,9 +24102,319 @@ function createNoBarfStrategy(command) {
 ;// ./src/strategies/chrono.ts
 
 var chrono = createNoBarfStrategy("chrono", true);
-;// ./src/strategies/crimbo.ts
+;// ./src/labyrinth.ts
+function labyrinth_slicedToArray(r, e) { return labyrinth_arrayWithHoles(r) || labyrinth_iterableToArrayLimit(r, e) || labyrinth_unsupportedIterableToArray(r, e) || labyrinth_nonIterableRest(); }
+function labyrinth_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function labyrinth_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function labyrinth_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function labyrinth_toConsumableArray(r) { return labyrinth_arrayWithoutHoles(r) || labyrinth_iterableToArray(r) || labyrinth_unsupportedIterableToArray(r) || labyrinth_nonIterableSpread(); }
+function labyrinth_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function labyrinth_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function labyrinth_arrayWithoutHoles(r) { if (Array.isArray(r)) return labyrinth_arrayLikeToArray(r); }
+function labyrinth_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = labyrinth_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function labyrinth_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return labyrinth_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? labyrinth_arrayLikeToArray(r, a) : void 0; } }
+function labyrinth_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
-var crimbo = createNoBarfStrategy("crimbo", true);
+var GRID_SIZE = 1333;
+var GRID_CENTRE = 666;
+var ELEMENTS = ["", "physical", "hot", "cold", "stench", "spooky", "sleaze"];
+var MAX_VEIN_ATTEMPTS = 3;
+
+// The two elements each tub, named by its room's element, gives resistance to.
+var TUB_RESISTANCES = {
+  hot: ["spooky", "cold"],
+  cold: ["stench", "sleaze"],
+  stench: ["hot", "spooky"],
+  spooky: ["sleaze", "cold"],
+  sleaze: ["stench", "hot"]
+};
+
+// [grid index, element | exits << 3, code, POI prototype, POI title, guard tower, POI image]
+
+// tower grid index -> [the tower outside it, open]
+
+// The game lists rooms in the order they were added, and a Map keeps that order, so the last is newest.
+var rows = new Map();
+var protos = {};
+var towers = null;
+var spent = new Set();
+var seq = 0;
+function refresh() {
+  if (!towers) {
+    var live = /^var LIVE = (.+?);\s*(?:\/\/|$)/m.exec((0,external_kolmafia_.visitUrl)("crimbo26.php", false));
+    if (!live) throw "Could not read the Hell Labyrinth map";
+    var _JSON$parse = JSON.parse(live[1]),
+      liveTowers = _JSON$parse.towers,
+      liveProtos = _JSON$parse.protos;
+    towers = liveTowers !== null && liveTowers !== void 0 ? liveTowers : {};
+    Object.assign(protos, liveProtos);
+  }
+  for (var more = true; more;) {
+    var _updates$towers;
+    var updates = JSON.parse((0,external_kolmafia_.visitUrl)("crimbo26.php?action=updates&since=".concat(seq, "&mine=1"), false));
+    var _iterator = labyrinth_createForOfIteratorHelper(updates.rooms),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var row = _step.value;
+        rows.set(row[0], row);
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+    Object.assign(protos, updates.protos);
+    towers = (_updates$towers = updates.towers) !== null && _updates$towers !== void 0 ? _updates$towers : towers;
+    if (updates.spent) spent = new Set(updates.spent);
+    more = updates.more && updates.seq > seq;
+    seq = Math.max(seq, updates.seq);
+  }
+}
+
+// A room is locked while any guard tower on its chain is closed.
+function isLocked(gate) {
+  for (var hops = 0; gate && hops < 100; hops++) {
+    var _towers;
+    var tower = (_towers = towers) === null || _towers === void 0 ? void 0 : _towers[gate];
+    if (!tower) return false;
+    if (!tower[1]) return true;
+    gate = tower[0];
+  }
+  return false;
+}
+
+// The unlocked, unused points of interest of a kind, oldest first.
+function availablePois(kind) {
+  return labyrinth_toConsumableArray(rows.values()).filter(row => {
+    var _protos$row$;
+    return ((_protos$row$ = protos[row[3]]) === null || _protos$row$ === void 0 ? void 0 : _protos$row$.k) === kind && !spent.has(row[0]) && !isLocked(row[5]);
+  }).map(_ref => {
+    var _ref2 = labyrinth_slicedToArray(_ref, 2),
+      index = _ref2[0],
+      element = _ref2[1];
+    return {
+      index: index,
+      x: index % GRID_SIZE - GRID_CENTRE,
+      y: Math.floor(index / GRID_SIZE) - GRID_CENTRE,
+      element: ELEMENTS[element & 7]
+    };
+  });
+}
+function distance(room) {
+  return Math.hypot(room.x, room.y);
+}
+
+// Takes the option matching the pattern, returning whether it was there to take.
+function usePoi(room, pattern) {
+  var leave = () => (0,external_kolmafia_.visitUrl)("crimbo26.php?action=leave", false);
+  (0,external_kolmafia_.visitUrl)("crimbo26.php?action=poi&pos=".concat(room.x, ",").concat(room.y), false);
+  var options = (0,external_kolmafia_.handlingChoice)() ? (0,external_kolmafia_.availableChoiceOptions)() : {};
+  var option = Object.entries(options).find(_ref3 => {
+    var _ref4 = labyrinth_slicedToArray(_ref3, 2),
+      text = _ref4[1];
+    return pattern.test(text);
+  });
+  if (option) (0,external_kolmafia_.runChoice)(Number(option[0]));
+  leave();
+  return option !== undefined;
+}
+
+/**
+ * Mine the newest giant vein of the first element that has any.
+ * @param elements The elements to look for, most wanted first.
+ */
+function mineGiantVein(elements) {
+  refresh();
+  var veins = availablePois("gembonanza");
+  var element = elements.find(element => veins.some(vein => vein.element === element));
+  var newest = veins.filter(vein => vein.element === element).reverse().slice(0, MAX_VEIN_ATTEMPTS);
+  var _iterator2 = labyrinth_createForOfIteratorHelper(newest),
+    _step2;
+  try {
+    for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+      var vein = _step2.value;
+      if (usePoi(vein, /take a bunch/i)) return;
+    }
+  } catch (err) {
+    _iterator2.e(err);
+  } finally {
+    _iterator2.f();
+  }
+  (0,external_kolmafia_.print)("Could not mine a giant vein, it may already have been mined today", "red");
+}
+
+/**
+ * @param soaked The tubs already used, whose elements are assumed to need no more resistance.
+ * @returns The farthest tub of the type whose two elements have the most gem piles left.
+ */
+function bestTub(soaked) {
+  refresh();
+  var covered = soaked.flatMap(tub => {
+    var _TUB_RESISTANCES$tub;
+    return (_TUB_RESISTANCES$tub = TUB_RESISTANCES[tub]) !== null && _TUB_RESISTANCES$tub !== void 0 ? _TUB_RESISTANCES$tub : [];
+  });
+  var piles = availablePois("trial").filter(pile => !covered.includes(pile.element));
+  return availablePois("hottub").reduce((best, room) => {
+    var _TUB_RESISTANCES$room;
+    var resists = (_TUB_RESISTANCES$room = TUB_RESISTANCES[room.element]) !== null && _TUB_RESISTANCES$room !== void 0 ? _TUB_RESISTANCES$room : [];
+    var count = piles.filter(pile => resists.includes(pile.element)).length;
+    var better = !best || count > best.piles || count === best.piles && distance(room) > distance(best.room);
+    return better ? {
+      room: room,
+      resists: resists,
+      piles: count
+    } : best;
+  }, null);
+}
+function soak(tub) {
+  if ((0,external_kolmafia_.myAdventures)() === 0) throw "No adventures left to soak in a tub";
+  if (!usePoi(tub.room, /why not/i)) {
+    throw "Could not soak in the ".concat(tub.room.element, " tub at ").concat(tub.room.x, ", ").concat(tub.room.y);
+  }
+}
+;// ./src/strategies/garbo.ts
+var garbo_templateObject, garbo_templateObject2, garbo_templateObject3, garbo_templateObject4, garbo_templateObject5, garbo_templateObject6, garbo_templateObject7;
+function garbo_toConsumableArray(r) { return garbo_arrayWithoutHoles(r) || garbo_iterableToArray(r) || garbo_unsupportedIterableToArray(r) || garbo_nonIterableSpread(); }
+function garbo_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function garbo_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return garbo_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? garbo_arrayLikeToArray(r, a) : void 0; } }
+function garbo_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function garbo_arrayWithoutHoles(r) { if (Array.isArray(r)) return garbo_arrayLikeToArray(r); }
+function garbo_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+function garbo_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+
+
+
+
+
+function chooseWorkshed() {
+  if ((0,external_kolmafia_.getWorkshed)() !== (0,template_string/* $item */.K8)(garbo_templateObject || (garbo_templateObject = garbo_taggedTemplateLiteral(["Asdon Martin keyfob (on ring)"]))) && !(0,lib/* have */.HO)((0,template_string/* $effect */.iF)(garbo_templateObject2 || (garbo_templateObject2 = garbo_taggedTemplateLiteral(["Driving Observantly"]))))) {
+    return (0,template_string/* $item */.K8)(garbo_templateObject3 || (garbo_templateObject3 = garbo_taggedTemplateLiteral(["Asdon Martin keyfob (on ring)"])));
+  }
+  if ((0,external_kolmafia_.getWorkshed)() !== (0,template_string/* $item */.K8)(garbo_templateObject4 || (garbo_templateObject4 = garbo_taggedTemplateLiteral(["cold medicine cabinet"])))) {
+    return (0,template_string/* $item */.K8)(garbo_templateObject5 || (garbo_templateObject5 = garbo_taggedTemplateLiteral(["cold medicine cabinet"])));
+  }
+  return (0,template_string/* $item */.K8)(garbo_templateObject6 || (garbo_templateObject6 = garbo_taggedTemplateLiteral(["model train set"])));
+}
+var garbo = {
+  name: "garbo",
+  tasks: ascend => [{
+    name: "Garbo",
+    completed: () => (0,dist_property.get)("_garboCompleted", "") !== "" && (0,external_kolmafia_.myAdventures)() === 0 && areOrgansFull() || isStooperDrunk(),
+    do: () => cliExecuteThrow("garbo ".concat(ascend ? "ascend" : "", " workshed=\"").concat(chooseWorkshed(), "\"")),
+    limit: {
+      tries: 1
+    },
+    tracking: "Garbo"
+  }, stooper(), {
+    name: "Overdrink",
+    completed: () => isOverdrunk(),
+    do: () => (0,dist_property.withProperties)({
+      spiceMelangeUsed: true,
+      currentMojoFilters: 3
+    }, () => cliExecuteThrow("CONSUME NIGHTCAP ".concat(ascend ? "VALUE 3250" : ""))),
+    outfit: {
+      familiar: (0,template_string/* $familiar */.oH)(garbo_templateObject7 || (garbo_templateObject7 = garbo_taggedTemplateLiteral(["Stooper"])))
+    },
+    limit: {
+      tries: 1
+    }
+  }].concat(garbo_toConsumableArray(ascend ? [caldera(), {
+    name: "Overdrunk",
+    ready: () => isOverdrunk(),
+    completed: () => (0,external_kolmafia_.myAdventures)() === 0,
+    do: () => cliExecuteThrow("garbo ascend"),
+    limit: {
+      tries: 1
+    },
+    tracking: "Garbo"
+  }] : []))
+};
+;// ./src/strategies/crimbo.ts
+function crimbo_slicedToArray(r, e) { return crimbo_arrayWithHoles(r) || crimbo_iterableToArrayLimit(r, e) || crimbo_unsupportedIterableToArray(r, e) || crimbo_nonIterableRest(); }
+function crimbo_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function crimbo_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function crimbo_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function crimbo_toConsumableArray(r) { return crimbo_arrayWithoutHoles(r) || crimbo_iterableToArray(r) || crimbo_unsupportedIterableToArray(r) || crimbo_nonIterableSpread(); }
+function crimbo_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function crimbo_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return crimbo_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? crimbo_arrayLikeToArray(r, a) : void 0; } }
+function crimbo_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function crimbo_arrayWithoutHoles(r) { if (Array.isArray(r)) return crimbo_arrayLikeToArray(r); }
+function crimbo_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+
+
+
+
+
+
+
+
+
+// Every element is covered after three tubs.
+var MAX_SOAKS = 3;
+var ELEMENTAL_GEMS = new Map([["hot", external_kolmafia_.Item.get("Hell ruby")], ["cold", external_kolmafia_.Item.get("Hell sapphire")], ["stench", external_kolmafia_.Item.get("Hell emerald")], ["spooky", external_kolmafia_.Item.get("Hell hematite")], ["sleaze", external_kolmafia_.Item.get("Hell amethyst")]]);
+
+// Progress is kept per ascension because the strategy runs both before and after ascending.
+var PROGRESS = "_looperCrimboProgress";
+function progress() {
+  var prefix = "".concat((0,external_kolmafia_.myAscensions)(), ":");
+  return (0,dist_property.get)(PROGRESS, "").split(",").filter(entry => entry.startsWith(prefix)).map(entry => entry.slice(prefix.length));
+}
+function recordProgress(step) {
+  var steps = [].concat(crimbo_toConsumableArray(progress()), [step]);
+  (0,dist_property.set)(PROGRESS, steps.map(step => "".concat((0,external_kolmafia_.myAscensions)(), ":").concat(step)).join(","));
+}
+function crimboStep(name, action) {
+  return {
+    name: name,
+    completed: () => progress().includes(name) || (0,external_kolmafia_.myAdventures)() === 0 || isStooperDrunk(),
+    do: () => {
+      action();
+      recordProgress(name);
+    },
+    limit: {
+      tries: 1
+    },
+    tracking: "Crimbo"
+  };
+}
+function giantVein() {
+  var byAmount = crimbo_toConsumableArray(ELEMENTAL_GEMS).sort((_ref, _ref2) => {
+    var _ref3 = crimbo_slicedToArray(_ref, 2),
+      a = _ref3[1];
+    var _ref4 = crimbo_slicedToArray(_ref2, 2),
+      b = _ref4[1];
+    return (0,external_kolmafia_.availableAmount)(a) - (0,external_kolmafia_.availableAmount)(b);
+  }).map(_ref5 => {
+    var _ref6 = crimbo_slicedToArray(_ref5, 1),
+      element = _ref6[0];
+    return element;
+  });
+  // Physical veins hold Hell diamonds
+  mineGiantVein(["physical"].concat(crimbo_toConsumableArray(byAmount)));
+}
+function tubPiles() {
+  var soaked = progress().filter(step => step.startsWith("soak ")).map(step => step.slice("soak ".length));
+  // An interrupted run may have soaked without collecting the piles
+  if (soaked.length > 0) cliExecuteThrow("crimbo mode=piles");
+  while (soaked.length < MAX_SOAKS && (0,external_kolmafia_.myAdventures)() > 0) {
+    var tub = bestTub(soaked);
+    if (!tub || tub.piles <= args.minor.crimbotubpiles) {
+      var _tub$piles;
+      (0,external_kolmafia_.print)("Not soaking, the best tub would help with ".concat((_tub$piles = tub === null || tub === void 0 ? void 0 : tub.piles) !== null && _tub$piles !== void 0 ? _tub$piles : 0, " gem piles"), "blue");
+      return;
+    }
+    (0,external_kolmafia_.print)("Soaking for ".concat(tub.resists.join(" and "), " (").concat(tub.piles, " gem piles left)"), "blue");
+    soak(tub);
+    soaked.push(tub.room.element);
+    recordProgress("soak ".concat(tub.room.element));
+    cliExecuteThrow("crimbo mode=piles");
+  }
+}
+var crimbo = {
+  name: "crimbo",
+  tasks: ascend => [garboNobarf(ascend), crimboStep("Crimbo Towers", () => cliExecuteThrow("crimbo mode=towers")), crimboStep("Crimbo Giant Vein", giantVein), crimboStep("Crimbo Piles", () => cliExecuteThrow("crimbo mode=piles")), crimboStep("Crimbo Tub Piles", tubPiles), crimboStep("Crimbo Veins", () => cliExecuteThrow("crimbo mode=vein element=physical"))].concat(crimbo_toConsumableArray(garbo.tasks(ascend)))
+};
 ;// ./src/strategies/freecandy.ts
 var freecandy_templateObject, freecandy_templateObject2, freecandy_templateObject3;
 function freecandy_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
@@ -24156,64 +24499,14 @@ var freecandy = {
     }
   }] : []))
 };
-;// ./src/strategies/garbo.ts
-var garbo_templateObject, garbo_templateObject2, garbo_templateObject3, garbo_templateObject4, garbo_templateObject5, garbo_templateObject6, garbo_templateObject7;
-function garbo_toConsumableArray(r) { return garbo_arrayWithoutHoles(r) || garbo_iterableToArray(r) || garbo_unsupportedIterableToArray(r) || garbo_nonIterableSpread(); }
-function garbo_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function garbo_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return garbo_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? garbo_arrayLikeToArray(r, a) : void 0; } }
-function garbo_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function garbo_arrayWithoutHoles(r) { if (Array.isArray(r)) return garbo_arrayLikeToArray(r); }
-function garbo_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function garbo_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
-
-
-
-
-
-function chooseWorkshed() {
-  if ((0,external_kolmafia_.getWorkshed)() !== (0,template_string/* $item */.K8)(garbo_templateObject || (garbo_templateObject = garbo_taggedTemplateLiteral(["Asdon Martin keyfob (on ring)"]))) && !(0,lib/* have */.HO)((0,template_string/* $effect */.iF)(garbo_templateObject2 || (garbo_templateObject2 = garbo_taggedTemplateLiteral(["Driving Observantly"]))))) {
-    return (0,template_string/* $item */.K8)(garbo_templateObject3 || (garbo_templateObject3 = garbo_taggedTemplateLiteral(["Asdon Martin keyfob (on ring)"])));
-  }
-  if ((0,external_kolmafia_.getWorkshed)() !== (0,template_string/* $item */.K8)(garbo_templateObject4 || (garbo_templateObject4 = garbo_taggedTemplateLiteral(["cold medicine cabinet"])))) {
-    return (0,template_string/* $item */.K8)(garbo_templateObject5 || (garbo_templateObject5 = garbo_taggedTemplateLiteral(["cold medicine cabinet"])));
-  }
-  return (0,template_string/* $item */.K8)(garbo_templateObject6 || (garbo_templateObject6 = garbo_taggedTemplateLiteral(["model train set"])));
-}
-var garbo = {
-  name: "garbo",
-  tasks: ascend => [{
-    name: "Garbo",
-    completed: () => (0,dist_property.get)("_garboCompleted", "") !== "" && (0,external_kolmafia_.myAdventures)() === 0 && areOrgansFull() || isStooperDrunk(),
-    do: () => cliExecuteThrow("garbo ".concat(ascend ? "ascend" : "", " workshed=\"").concat(chooseWorkshed(), "\"")),
-    limit: {
-      tries: 1
-    },
-    tracking: "Garbo"
-  }, stooper(), {
-    name: "Overdrink",
-    completed: () => isOverdrunk(),
-    do: () => (0,dist_property.withProperties)({
-      spiceMelangeUsed: true,
-      currentMojoFilters: 3
-    }, () => cliExecuteThrow("CONSUME NIGHTCAP ".concat(ascend ? "VALUE 3250" : ""))),
-    outfit: {
-      familiar: (0,template_string/* $familiar */.oH)(garbo_templateObject7 || (garbo_templateObject7 = garbo_taggedTemplateLiteral(["Stooper"])))
-    },
-    limit: {
-      tries: 1
-    }
-  }].concat(garbo_toConsumableArray(ascend ? [caldera(), {
-    name: "Overdrunk",
-    ready: () => isOverdrunk(),
-    completed: () => (0,external_kolmafia_.myAdventures)() === 0,
-    do: () => cliExecuteThrow("garbo ascend"),
-    limit: {
-      tries: 1
-    },
-    tracking: "Garbo"
-  }] : []))
-};
 ;// ./src/day.ts
+function day_toConsumableArray(r) { return day_arrayWithoutHoles(r) || day_iterableToArray(r) || day_unsupportedIterableToArray(r) || day_nonIterableSpread(); }
+function day_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function day_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return day_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? day_arrayLikeToArray(r, a) : void 0; } }
+function day_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function day_arrayWithoutHoles(r) { if (Array.isArray(r)) return day_arrayLikeToArray(r); }
+function day_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+
 
 
 
@@ -24234,7 +24527,7 @@ function planDay() {
   return {
     strategy: strategy,
     path: path,
-    quests: questsFor(path, strategy)
+    quests: [setupQuest()].concat(day_toConsumableArray(questsFor(path, strategy)))
   };
 }
 function chooseStrategy(requested, state) {
@@ -24300,7 +24593,6 @@ function main_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.len
 
 
 
-
 var snapshotStart = Snapshot.importOrCreate("Start");
 function main(command) {
   var _args$debug$completed, _args$debug$completed2;
@@ -24319,7 +24611,6 @@ function main(command) {
       throw "Abort requested on task ".concat(to_abort.name);
     };
   }
-  if (!(0,dist_property.get)("_gitUpdated")) (0,external_kolmafia_.cliExecute)("git update");
   var engine = new LoopEngine(tasks, (_args$debug$completed = (_args$debug$completed2 = args.debug.completedtasks) === null || _args$debug$completed2 === void 0 ? void 0 : _args$debug$completed2.split(",")) !== null && _args$debug$completed !== void 0 ? _args$debug$completed : [], "looper");
   try {
     if (args.debug.list) {
