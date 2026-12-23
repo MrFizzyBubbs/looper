@@ -23823,23 +23823,13 @@ function robotQuest() {
 ;// ./src/paths/setup.ts
 
 
-var GIT_ERROR = /^(Failed to .*(project|file) |Could not .*project |Cannot (clone|find) )/;
-function gitUpdate() {
-  // KoLmafia sets _gitUpdated even if a project fails, and a later project can clear the error state,
-  // so the printed errors are the only reliable sign of a failure.
-  var errors = (0,external_kolmafia_.cliExecuteOutput)("git update").split("\n").map(line => line.trim()).filter(line => GIT_ERROR.test(line));
-  if (errors.length > 0) {
-    (0,dist_property.set)("_gitUpdated", false); // Try again on the next run
-    throw "git update failed:\n".concat(errors.join("\n"));
-  }
-}
 function setupQuest() {
   return {
     name: "Setup",
     tasks: [{
       name: "Git Update",
       completed: () => (0,dist_property.get)("_gitUpdated", false),
-      do: gitUpdate,
+      do: () => (0,external_kolmafia_.cliExecute)("git update"),
       limit: {
         tries: 1
       }
