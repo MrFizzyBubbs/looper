@@ -10,7 +10,7 @@ export const args = Args.create("looper", "MrFizzyBubbs' full-day script", {
         ["garbo", "Farm meat using garbage-collector"],
         ["freecandy", "Farm Halloween candy using freecandy"],
         ["chrono", "Farm the TTT using chrono-collector"],
-        ["crimbo", ""],
+        ["crimbo", "Farm the Endless Hell Labyrinth using crimbo, then garbo"],
       ],
       default: "auto",
     }),
@@ -61,6 +61,10 @@ export const args = Args.create("looper", "MrFizzyBubbs' full-day script", {
       default: 2_000_000,
     }),
     batfellow: Args.boolean({ help: "Whether to consider batfellow consumables.", default: true }),
+    crimbotubpiles: Args.number({
+      help: "Only soak in a Hell Labyrinth tub if more than this many gem piles of its elements remain.",
+      default: 25,
+    }),
     skipholiday: Args.flag({
       help: "If given, ignore the fact that today is a holiday.",
       default: false,
