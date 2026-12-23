@@ -1,4 +1,4 @@
-import { print, visitUrl, wait } from "kolmafia";
+import { cliExecute, print, visitUrl, wait } from "kolmafia";
 import { get } from "libram";
 import { args } from "./args";
 import { LoopQuest } from "./engine/engine";
@@ -24,7 +24,21 @@ export type Day = {
 export function planDay(): Day {
   const strategy = resolveStrategy(args.major.strategy);
   const path = args.major.path;
-  return { strategy, path, quests: questsFor(path, strategy) };
+  return { strategy, path, quests: [setupQuest(), ...questsFor(path, strategy)] };
+}
+
+function setupQuest(): LoopQuest {
+  return {
+    name: "Setup",
+    tasks: [
+      {
+        name: "Git Update",
+        completed: () => get("_gitUpdated", false),
+        do: () => cliExecute("git update"),
+        limit: { tries: 1 },
+      },
+    ],
+  };
 }
 
 type GameState = { timeTowerAvailable: boolean; halloween: boolean };
