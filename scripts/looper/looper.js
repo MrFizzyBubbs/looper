@@ -23820,22 +23820,6 @@ function robotQuest() {
     ]
   };
 }
-;// ./src/paths/setup.ts
-
-
-function setupQuest() {
-  return {
-    name: "Setup",
-    tasks: [{
-      name: "Git Update",
-      completed: () => (0,dist_property.get)("_gitUpdated", false),
-      do: () => (0,external_kolmafia_.cliExecute)("git update"),
-      limit: {
-        tries: 1
-      }
-    }]
-  };
-}
 // EXTERNAL MODULE: ./node_modules/libram/dist/resources/2024/AprilingBandHelmet.js
 var AprilingBandHelmet = __webpack_require__(438);
 ;// ./src/paths/smol.ts
@@ -24510,7 +24494,6 @@ function day_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.leng
 
 
 
-
 function planDay() {
   var strategy = resolveStrategy(args.major.strategy);
   var path = args.major.path;
@@ -24518,6 +24501,19 @@ function planDay() {
     strategy: strategy,
     path: path,
     quests: [setupQuest()].concat(day_toConsumableArray(questsFor(path, strategy)))
+  };
+}
+function setupQuest() {
+  return {
+    name: "Setup",
+    tasks: [{
+      name: "Git Update",
+      completed: () => (0,dist_property.get)("_gitUpdated", false),
+      do: () => (0,external_kolmafia_.cliExecute)("git update"),
+      limit: {
+        tries: 1
+      }
+    }]
   };
 }
 function chooseStrategy(requested, state) {
