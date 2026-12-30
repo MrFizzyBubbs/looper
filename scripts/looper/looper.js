@@ -22627,7 +22627,7 @@ var _makeValue = (0,dist.makeValue)({
   loopValue = _makeValue.value;
 
 function rolloverTurns() {
-  var base = (0,external_kolmafia_.myAdventures)() + 40 + (0,external_kolmafia_.numericModifier)("Adventures") + (0,utils/* clamp */.qE)(2 * (0,dist_property.get)("_resolutionAdv"), 0, 10) + (0,dist_property.get)("_gibbererAdv") + (0,dist_property.get)("_hareAdv");
+  var base = (0,external_kolmafia_.myAdventures)() + (0,external_kolmafia_.numericModifier)("Adventures");
   return {
     actual: (0,utils/* clamp */.qE)(base, 0, 200) + ((0,lib/* have */.HO)((0,template_string/* $item */.K8)(lib_templateObject4 || (lib_templateObject4 = lib_taggedTemplateLiteral(["potato alarm clock"])))) ? 5 : 0) + ((0,lib/* have */.HO)((0,template_string/* $item */.K8)(lib_templateObject5 || (lib_templateObject5 = lib_taggedTemplateLiteral(["etched hourglass"])))) ? 5 : 0),
     lost: base - (0,utils/* clamp */.qE)(base, 0, 200)
@@ -22820,8 +22820,6 @@ function printProfits(records) {
   }
   printProfitSegment("Total", main_sum(records, () => true), "black");
 }
-// EXTERNAL MODULE: ./node_modules/libram/dist/Kmail.js + 1 modules
-var Kmail = __webpack_require__(684);
 ;// ./src/engine/engine.ts
 var engine_engine_templateObject, engine_templateObject2;
 function engine_engine_typeof(o) { "@babel/helpers - typeof"; return engine_engine_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, engine_engine_typeof(o); }
@@ -22957,7 +22955,6 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
     key: "destruct",
     value: function destruct() {
       _superPropGet(LoopEngine, "destruct", this, 3)([]);
-      Kmail/* default */.A.delete(Kmail/* default */.A.inbox().filter(k => ["Lady Spookyraven's Ghost", "The Loathing Postal Service", "CheeseFax", "OnlyFax"].includes(k.senderName)));
       printProfits(this.profits.all());
     }
   }, {
@@ -23269,6 +23266,8 @@ var Snapshot = /*#__PURE__*/function () {
     }
   }]);
 }();
+// EXTERNAL MODULE: ./node_modules/libram/dist/Kmail.js + 1 modules
+var Kmail = __webpack_require__(684);
 // EXTERNAL MODULE: ./node_modules/libram/dist/Clan.js
 var Clan = __webpack_require__(851);
 ;// ./src/organs.ts
@@ -24499,7 +24498,7 @@ function planDay() {
   return {
     strategy: strategy,
     path: path,
-    quests: [setupQuest()].concat(day_toConsumableArray(questsFor(path, strategy)))
+    quests: [setupQuest()].concat(day_toConsumableArray(questsFor(path, strategy)), [cleanupQuest()])
   };
 }
 function setupQuest() {
@@ -24509,6 +24508,23 @@ function setupQuest() {
       name: "Git Update",
       completed: () => (0,dist_property.get)("_gitUpdated", false),
       do: () => (0,external_kolmafia_.cliExecute)("git update"),
+      limit: {
+        tries: 1
+      }
+    }]
+  };
+}
+function unwantedKmail() {
+  var senders = ["Lady Spookyraven's Ghost", "The Loathing Postal Service", "CheeseFax", "OnlyFax"];
+  return Kmail/* default */.A.inbox().filter(kmail => senders.includes(kmail.senderName));
+}
+function cleanupQuest() {
+  return {
+    name: "Cleanup",
+    tasks: [{
+      name: "Kmail",
+      completed: () => unwantedKmail().length === 0,
+      do: () => Kmail/* default */.A.delete(unwantedKmail()),
       limit: {
         tries: 1
       }
