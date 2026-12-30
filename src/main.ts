@@ -44,6 +44,11 @@ export function main(command?: string): void {
 
   printFulldaySnapshot();
 
+  if (engine.skippedTasks.size > 0) {
+    print("Skipped optional tasks:");
+    for (const name of engine.skippedTasks) print(name);
+  }
+
   const { actual, lost } = rolloverTurns();
   print(`Will start tomorrow with ${actual} turns (after potato and hourglass)`);
   print(`Will lose ${lost} turns to rollover`, lost > 0 ? "red" : "black");

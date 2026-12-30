@@ -5,11 +5,17 @@ import { $effect, get, have, Kmail, PropertiesManager, set, uneffect } from "lib
 import { args } from "../args";
 import { debug } from "../lib";
 
-export type LoopTask = Task & { tracking?: string };
-export type LoopQuest = Quest<Task>;
+export type LoopTask = Task & {
+  tracking?: string;
+  /** Skip this task while it is not ready, instead of stopping the day. */
+  optional?: boolean;
+};
+export type LoopQuest = Quest<LoopTask>;
 
 export class LoopEngine extends Engine<never, LoopTask> {
   profits: ProfitTracker;
+  /** Optional tasks that were not ready when their turn came and have not run since. */
+  skippedTasks = new Set<string>();
 
   constructor(tasks: LoopTask[], completedTasks: string[], key: string) {
     const completed_set = new Set<string>(completedTasks.map((n) => n.trim()));
@@ -26,22 +32,32 @@ export class LoopEngine extends Engine<never, LoopTask> {
     }
   }
 
-  public available(task: Task): boolean {
-    return !task.completed();
+  /**
+   * Get the first unfinished task in list order. Unlike grimoire, which skips any task that is not
+   * available, throw if a required task is not available. Only optional tasks are skipped.
+   */
+  public getNextTask(): LoopTask | undefined {
+    for (const task of this.tasks) {
+      if (task.completed()) continue;
+      if (this.available(task)) {
+        this.skippedTasks.delete(task.name);
+        return task;
+      }
+      if (!task.optional) throw this.unavailableReason(task);
+      this.skippedTasks.add(task.name);
+    }
+    return undefined;
   }
 
-  public run(actions?: number): void {
-    for (let i = 0; i < (actions ?? Infinity); i++) {
-      const task = this.getNextTask();
-      if (!task) return;
-      for (const after of task.after ?? []) {
-        const after_task = this.tasks_by_name.get(after);
-        if (after_task === undefined) throw `Unknown task dependency ${after} on ${task.name}`;
-        if (!after_task.completed()) throw `Task dependency ${after} is not completed`;
-      }
-      if (task.ready && !task.ready()) throw `Task ${task.name} is not ready`;
-      this.execute(task);
+  /** Explain why an unfinished task is not available, checking in the same order as grimoire. */
+  private unavailableReason(task: LoopTask): string {
+    const skip = task.limit?.skip;
+    if (skip !== undefined && this.attempts[task.name] >= skip) {
+      return `Task ${task.name} reached its limit.skip of ${skip}`;
     }
+    const after = task.after?.find((name) => !this.tasks_by_name.get(name)?.completed());
+    if (after) return `Task ${task.name} comes after ${after}, which is not completed`;
+    return `Task ${task.name} is not ready`;
   }
 
   execute(task: LoopTask): void {

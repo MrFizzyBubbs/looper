@@ -9,6 +9,7 @@ import {
   isOnline,
   itemAmount,
   mallPrice,
+  myAdventures,
   myAscensions,
   myClosetMeat,
   myFullness,
@@ -44,6 +45,7 @@ import {
 import { args } from "../args";
 import { cliExecuteThrow, withCloseted } from "../lib";
 import { LoopTask } from "../engine/engine";
+import { isStooperDrunk } from "../organs";
 
 const astralContainers = $items`astral hot dog dinner, astral six-pack, [10882]carton of astral energy drinks`;
 
@@ -57,57 +59,53 @@ export function pullAll(): LoopTask {
   };
 }
 
-export function breakfast(after: string[] = []): LoopTask[] {
+export function breakfast(): LoopTask[] {
   return [
     breakStone(),
     {
       name: "Closet Meat",
-      after: after,
       completed: () => myMeat() <= args.minor.maxmeat || myClosetMeat() > 0,
       do: () => cliExecute(`closet put ${myMeat() - args.minor.maxmeat} meat`),
       limit: { tries: 1 },
     },
     {
       name: "Rain-Doh",
-      after: after,
       completed: () => !have($item`can of Rain-Doh`),
       do: () => use($item`can of Rain-Doh`),
       limit: { tries: 1 },
     },
     {
       name: "Astral Constainer",
-      after: after,
       completed: () => astralContainers.every((item) => !have(item)),
       do: () => astralContainers.filter((item) => have(item)).forEach((item) => use(item)),
       limit: { tries: 1 },
     },
     {
       name: "Every Skill",
-      after: after,
       completed: () => get("_bookOfEverySkillUsed", false),
       do: () => use($item`The Big Book of Every Skill`),
       limit: { tries: 1 },
     },
     {
       name: "Enable Reverser",
-      after: after,
       completed: () => get("backupCameraReverserEnabled"),
       do: () => cliExecute("backupcamera reverser on"),
       limit: { tries: 1 },
     },
     {
       name: "Tune Moon",
-      after: after,
       completed: () => mySign() === args.minor.tune || get("moonTuned"),
       do: () => cliExecute(`spoon ${args.minor.tune}`),
       limit: { tries: 1 },
     },
     {
       name: "Duplicate",
-      after: after,
+      optional: true,
       ready: () =>
+        myAdventures() > 0 &&
+        !isStooperDrunk() &&
         get("encountersUntilDMTChoice") <=
-        $familiar`Machine Elf`.fightsLimit - $familiar`Machine Elf`.fightsToday,
+          $familiar`Machine Elf`.fightsLimit - $familiar`Machine Elf`.fightsToday,
       completed: () => get("lastDMTDuplication") >= myAscensions(),
       prepare: () => {
         set("choiceAdventure1125", `1&iid=${toInt(args.minor.duplicate)}`);
@@ -134,14 +132,12 @@ export function breakfast(after: string[] = []): LoopTask[] {
     },
     {
       name: "Detective Solver",
-      after: after,
       completed: () => get("_detectiveCasesCompleted") >= 3,
       do: () => cliExecuteThrow("Detective Solver"),
       limit: { tries: 1 },
     },
     {
       name: "Clan Fortune",
-      after: after,
       completed: () => get("_clanFortuneConsultUses") >= 3 || !isOnline("CheeseFax"),
       do: () =>
         Clan.with("Bonus Adventures from Hell", () =>
@@ -152,7 +148,6 @@ export function breakfast(after: string[] = []): LoopTask[] {
     },
     {
       name: "Breakfast",
-      after: after,
       completed: () => get("breakfastCompleted"),
       do: () => cliExecute("breakfast"),
       limit: { tries: 1 },
@@ -173,11 +168,13 @@ function fullnessToRemove(): number {
 }
 
 export function batfellow(): LoopTask[] {
+  if (!args.minor.batfellow) return [];
   return [
     {
       name: "Kickstart Liver",
+      optional: true,
       completed: () => myInebriety() >= 2 || get("_mrBurnsgerEaten"),
-      ready: () => args.minor.batfellow && have($item`Mr. Burnsger`) && getRemainingStomach() >= 4,
+      ready: () => have($item`Mr. Burnsger`) && getRemainingStomach() >= 4,
       do: () => {
         withCloseted($items`mime army shotglass`, () => {
           if (have($item`astral pilsner`, 2)) drink($item`astral pilsner`, 2);
@@ -190,12 +187,9 @@ export function batfellow(): LoopTask[] {
     },
     {
       name: "Burnsger",
+      optional: true,
       completed: () => get("_mrBurnsgerEaten"),
-      ready: () =>
-        args.minor.batfellow &&
-        have($item`Mr. Burnsger`) &&
-        getRemainingStomach() >= 4 &&
-        myInebriety() >= 2,
+      ready: () => have($item`Mr. Burnsger`) && getRemainingStomach() >= 4 && myInebriety() >= 2,
       prepare: (): void => {
         if (!get("_milkOfMagnesiumUsed")) {
           retrieveItem($item`milk of magnesium`);
@@ -208,7 +202,6 @@ export function batfellow(): LoopTask[] {
     {
       name: "Kickstart Stomach",
       completed: () => myFullness() >= fullnessToRemove(),
-      ready: () => args.minor.batfellow,
       prepare: () => {
         if (!get("_milkOfMagnesiumUsed")) {
           retrieveItem($item`milk of magnesium`);
@@ -224,24 +217,19 @@ export function batfellow(): LoopTask[] {
     },
     {
       name: "Doc Clock",
+      optional: true,
       completed: () => get("_docClocksThymeCocktailDrunk"),
       ready: () =>
-        args.minor.batfellow &&
-        have($item`Doc Clock's thyme cocktail`) &&
-        getRemainingLiver() >= 4 &&
-        myFullness() >= 2,
+        have($item`Doc Clock's thyme cocktail`) && getRemainingLiver() >= 4 && myFullness() >= 2,
       do: () => drink($item`Doc Clock's thyme cocktail`),
       effects: $effects`Ode to Booze`,
       limit: { tries: 1 },
     },
     {
       name: "Mad Liquor",
+      optional: true,
       completed: () => get("_madLiquorDrunk"),
-      ready: () =>
-        args.minor.batfellow &&
-        have($item`The Mad Liquor`) &&
-        getRemainingLiver() >= 3 &&
-        myFullness() >= 1,
+      ready: () => have($item`The Mad Liquor`) && getRemainingLiver() >= 3 && myFullness() >= 1,
       do: () => drink($item`The Mad Liquor`),
       effects: $effects`Ode to Booze`,
       limit: { tries: 1 },
@@ -249,11 +237,10 @@ export function batfellow(): LoopTask[] {
   ];
 }
 
-export function duffo(after: string[] = []): LoopTask[] {
+export function duffo(): LoopTask[] {
   return [
     {
       name: "Party Fair",
-      after: [...after],
       completed: () => get("_questPartyFair") !== "unstarted",
       do: (): void => {
         visitUrl(toUrl($location`The Neverending Party`));
@@ -267,7 +254,6 @@ export function duffo(after: string[] = []): LoopTask[] {
     },
     {
       name: "Duffo",
-      after: [...after, "Party Fair"],
       completed: () =>
         get("_questPartyFairProgress") !== "" ||
         ["", "finished"].includes(get("_questPartyFair")) ||
@@ -294,18 +280,16 @@ function noPvPStances(): boolean {
   return page.match(pattern) !== null;
 }
 
-export function pvp(after: string[] = []): LoopTask[] {
+export function pvp(): LoopTask[] {
   return [
     {
       name: "Pledge Allegiance",
-      after: after,
       completed: () => !visitUrl("peevpee.php?place=fight").includes("Pledge allegiance to"),
       do: () => visitUrl("peevpee.php?action=pledge&place=fight&pwd"),
       limit: { tries: 1 },
     },
     {
       name: "Swagger",
-      after: [...after, "Pledge Allegiance"],
       ready: () => hippyStoneBroken(),
       completed: () => pvpAttacksLeft() === 0 || noPvPStances(),
       do: () => {

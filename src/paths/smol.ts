@@ -74,6 +74,7 @@ export function smolQuest(): LoopQuest {
       breakStone(),
       {
         name: "Run",
+        ready: () => myPath() === $path`A Shrunken Adventurer am I`,
         completed: () => step("questL13Final") > 11,
         do: () => cliExecute("loopstar"),
         limit: { tries: 1 },
@@ -89,7 +90,6 @@ export function smolQuest(): LoopQuest {
       pullAll(),
       {
         name: "Uneat",
-        after: ["Ascend", "Prism", "Pull All"],
         completed: () =>
           (getRemainingStomach() >= 0 && getRemainingLiver() >= 0) ||
           myInebriety() > inebrietyLimit() + 3,
@@ -124,7 +124,6 @@ export function smolQuest(): LoopQuest {
       },
       {
         name: "Reset Apriling",
-        after: ["Ascend", "Prism", "Pull All"],
         completed: () =>
           !AprilingBandHelmet.have() ||
           !AprilingBandHelmet.canChangeSong() ||
@@ -135,7 +134,6 @@ export function smolQuest(): LoopQuest {
       },
       {
         name: "Organ",
-        after: ["Ascend", "Prism", "Pull All", "Uneat"],
         completed: () => have($skill`Liver of Steel`),
         do: () => cliExecute("loopstar goal=organ"),
         limit: { tries: 1 },

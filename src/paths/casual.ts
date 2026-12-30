@@ -41,7 +41,7 @@ export function casualQuest(): LoopQuest {
         limit: { tries: 1 },
       },
       breakStone(),
-      ...duffo([]),
+      ...duffo(),
       {
         name: "Run",
         ready: () => myPath() === $path`none`,
