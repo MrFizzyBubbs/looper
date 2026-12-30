@@ -105,7 +105,7 @@ export function ascendedToday(): boolean {
 }
 
 export function holidays(): string[] {
-  return holiday().split("/");
+  return holiday().split(" / ");
 }
 
 export function isHalloween(): boolean {
