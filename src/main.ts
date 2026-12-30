@@ -2,7 +2,7 @@ import { Args, getTasks } from "grimoire-kolmafia";
 import { print } from "kolmafia";
 import { args } from "./args";
 import { LoopEngine } from "./engine/engine";
-import { debug, loopValue, numberWithCommas, rolloverTurns } from "./lib";
+import { debug, isDMTDuplicable, loopValue, numberWithCommas, rolloverTurns } from "./lib";
 import { Snapshot } from "./snapshot";
 import { planDay } from "./day";
 
@@ -13,6 +13,10 @@ export function main(command?: string): void {
   if (args.help) {
     Args.showHelp(args);
     return;
+  }
+
+  if (!isDMTDuplicable(args.minor.duplicate)) {
+    throw `${args.minor.duplicate} cannot be duplicated; change it with the "duplicate" argument`;
   }
 
   const tasks = getTasks(planDay().quests);

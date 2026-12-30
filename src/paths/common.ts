@@ -106,12 +106,10 @@ export function breakfast(after: string[] = []): LoopTask[] {
       name: "Duplicate",
       after: after,
       ready: () =>
-        have(args.minor.duplicate) &&
         get("encountersUntilDMTChoice") <=
-          $familiar`Machine Elf`.fightsLimit - $familiar`Machine Elf`.fightsToday,
+        $familiar`Machine Elf`.fightsLimit - $familiar`Machine Elf`.fightsToday,
       completed: () => get("lastDMTDuplication") >= myAscensions(),
       prepare: () => {
-        if (itemAmount(args.minor.duplicate) === 0) takeCloset(1, args.minor.duplicate);
         set("choiceAdventure1125", `1&iid=${toInt(args.minor.duplicate)}`);
       },
       do: $location`The Deep Machine Tunnels`,
@@ -122,7 +120,9 @@ export function breakfast(after: string[] = []): LoopTask[] {
         set("_lastCombatWon", true);
         set("_lastCombatLost", false);
       },
-      acquire: () => [{ item: args.minor.duplicate, price: 0 }],
+      acquire: () => [
+        { item: args.minor.duplicate, get: () => takeCloset(1, args.minor.duplicate) },
+      ],
       choices: { 1119: 4 },
       combat: new CombatStrategy().macro(new Macro().attack().repeat()),
       outfit: {

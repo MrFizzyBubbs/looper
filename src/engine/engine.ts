@@ -97,5 +97,6 @@ export class LoopEngine extends Engine<never, LoopTask> {
     });
     set("garbo_yachtzeechain", true);
     set("garbo_candydish", true);
+    set("garbo_dmtDupeItem", args.minor.duplicate);
   }
 }
