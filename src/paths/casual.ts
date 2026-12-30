@@ -1,6 +1,15 @@
-import { step } from "grimoire-kolmafia";
 import { cliExecute, myPath, visitUrl } from "kolmafia";
-import { $item, $path, $skill, ascend, have, Lifestyle, prepareAscension } from "libram";
+import {
+  $item,
+  $path,
+  $skill,
+  ascend,
+  getStep,
+  have,
+  Lifestyle,
+  prepareAscension,
+  QuestState,
+} from "libram";
 import { args } from "../args";
 import { LoopQuest } from "../engine/engine";
 import { ascendedToday, byAscendingStat, createPermOptions } from "../lib";
@@ -45,7 +54,8 @@ export function casualQuest(): LoopQuest {
       {
         name: "Run",
         ready: () => myPath() === $path`none`,
-        completed: () => step("questL13Final") > 11 && have($skill`Liver of Steel`),
+        completed: () =>
+          getStep("questL13Final", QuestState.UNSTARTED) > 11 && have($skill`Liver of Steel`),
         do: (): void => {
           cliExecute("loopstar workshed='Asdon Martin keyfob'");
         },
@@ -54,7 +64,7 @@ export function casualQuest(): LoopQuest {
       },
       {
         name: "Prism",
-        completed: () => step("questL13Final") === 999,
+        completed: () => getStep("questL13Final", QuestState.UNSTARTED) === QuestState.FINISHED,
         do: () => visitUrl("place.php?whichplace=nstower&action=ns_11_prism"),
         limit: { tries: 1 },
         tracking: "Ignore",

@@ -1,4 +1,3 @@
-import { step } from "grimoire-kolmafia";
 import {
   buy,
   cliExecute,
@@ -22,9 +21,11 @@ import {
   get,
   getRemainingLiver,
   getRemainingStomach,
+  getStep,
   have,
   Lifestyle,
   prepareAscension,
+  QuestState,
 } from "libram";
 import { args } from "../args";
 import { LoopQuest } from "../engine/engine";
@@ -75,7 +76,7 @@ export function smolQuest(): LoopQuest {
       {
         name: "Run",
         ready: () => myPath() === $path`A Shrunken Adventurer am I`,
-        completed: () => step("questL13Final") > 11,
+        completed: () => getStep("questL13Final", QuestState.UNSTARTED) > 11,
         do: () => cliExecute("loopstar"),
         limit: { tries: 1 },
         tracking: "Run",

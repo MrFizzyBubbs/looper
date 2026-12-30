@@ -32,6 +32,8 @@ module.exports = {
         test: /\.(ts|js)x?$/,
         // exclude: /node_modules/,
         loader: "babel-loader",
+        // libram has an import without a file extension, which webpack rejects by default
+        resolve: { fullySpecified: false },
       },
     ],
   },

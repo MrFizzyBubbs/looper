@@ -1,9 +1,18 @@
 import { cliExecute, myPath, runChoice, visitUrl } from "kolmafia";
-import { $class, $item, $path, ascend, Lifestyle, prepareAscension, set } from "libram";
+import {
+  $class,
+  $item,
+  $path,
+  ascend,
+  getStep,
+  Lifestyle,
+  prepareAscension,
+  QuestState,
+  set,
+} from "libram";
 import { ascendedToday, createPermOptions } from "../lib";
 import { breakStone } from "./common";
 import { LoopQuest } from "../engine/engine";
-import { step } from "grimoire-kolmafia";
 
 export function robotQuest(): LoopQuest {
   return {
@@ -42,7 +51,7 @@ export function robotQuest(): LoopQuest {
       {
         name: "Run",
         ready: () => myPath() === $path`You, Robot`,
-        completed: () => step("questL13Final") > 11,
+        completed: () => getStep("questL13Final", QuestState.UNSTARTED) > 11,
         do: () => cliExecute("looprobot"),
         limit: { tries: 1 },
         tracking: "Run",
