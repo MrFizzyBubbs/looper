@@ -22523,7 +22523,7 @@ var args = Args.create("looper", "MrFizzyBubbs' full-day script", {
   }),
   debug: Args.group("Debug Options", {
     abort: Args.string({
-      help: "If given, abort during the prepare() step for the task with matching name."
+      help: "If given, abort on reaching the task with matching name, even if it is already completed."
     }),
     confirm: Args.flag({
       help: "Whether the user must confirm execution of each unique task.",
@@ -22562,7 +22562,7 @@ function isStealable(item) {
   return item.tradeable && item.discardable && !item.gift;
 }
 function isDMTDuplicable(item) {
-  return isStealable(item) && ["food", "booze", "spleen item", "potion"].includes(itemType(item));
+  return isStealable(item) && ["food", "booze", "spleen item", "potion"].includes((0,external_kolmafia_.itemType)(item));
 }
 function canPickpocket() {
   var class_ = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : myClass();
@@ -22867,6 +22867,8 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
     });
     _this = engine_callSuper(this, LoopEngine, [tasks]);
     engine_engine_defineProperty(_this, "profits", void 0);
+    /** Optional tasks that were not ready when their turn came and have not run since. */
+    engine_engine_defineProperty(_this, "skippedTasks", new Set());
     _this.profits = new ProfitTracker(key);
     var _iterator = engine_engine_createForOfIteratorHelper(completed_set),
       _step;
@@ -22882,36 +22884,52 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
     }
     return _this;
   }
+
+  /**
+   * Get the first unfinished task in list order. Unlike grimoire, which skips any task that is not
+   * available, throw if a required task is not available. Only optional tasks are skipped.
+   */
   engine_inherits(LoopEngine, _Engine);
   return engine_engine_createClass(LoopEngine, [{
-    key: "available",
-    value: function available(task) {
-      return !task.completed();
-    }
-  }, {
-    key: "run",
-    value: function run(actions) {
-      for (var i = 0; i < (actions !== null && actions !== void 0 ? actions : Infinity); i++) {
-        var _task$after;
-        var task = this.getNextTask();
-        if (!task) return;
-        var _iterator2 = engine_engine_createForOfIteratorHelper((_task$after = task.after) !== null && _task$after !== void 0 ? _task$after : []),
-          _step2;
-        try {
-          for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-            var after = _step2.value;
-            var after_task = this.tasks_by_name.get(after);
-            if (after_task === undefined) throw "Unknown task dependency ".concat(after, " on ").concat(task.name);
-            if (!after_task.completed()) throw "Task dependency ".concat(after, " is not completed");
+    key: "getNextTask",
+    value: function getNextTask() {
+      var _iterator2 = engine_engine_createForOfIteratorHelper(this.tasks),
+        _step2;
+      try {
+        for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+          var task = _step2.value;
+          if (task.name === args.debug.abort) throw "Abort requested on task ".concat(task.name);
+          if (task.completed()) continue;
+          if (this.available(task)) {
+            this.skippedTasks.delete(task.name);
+            return task;
           }
-        } catch (err) {
-          _iterator2.e(err);
-        } finally {
-          _iterator2.f();
+          if (!task.optional) throw this.unavailableReason(task);
+          this.skippedTasks.add(task.name);
         }
-        if (task.ready && !task.ready()) throw "Task ".concat(task.name, " is not ready");
-        this.execute(task);
+      } catch (err) {
+        _iterator2.e(err);
+      } finally {
+        _iterator2.f();
       }
+      return undefined;
+    }
+
+    /** Explain why an unfinished task is not available, checking in the same order as grimoire. */
+  }, {
+    key: "unavailableReason",
+    value: function unavailableReason(task) {
+      var _task$limit, _task$after;
+      var skip = (_task$limit = task.limit) === null || _task$limit === void 0 ? void 0 : _task$limit.skip;
+      if (skip !== undefined && this.attempts[task.name] >= skip) {
+        return "Task ".concat(task.name, " reached its limit.skip of ").concat(skip);
+      }
+      var after = (_task$after = task.after) === null || _task$after === void 0 ? void 0 : _task$after.find(name => {
+        var _this$tasks_by_name$g;
+        return !((_this$tasks_by_name$g = this.tasks_by_name.get(name)) !== null && _this$tasks_by_name$g !== void 0 && _this$tasks_by_name$g.completed());
+      });
+      if (after) return "Task ".concat(task.name, " comes after ").concat(after, ", which is not completed");
+      return "Task ".concat(task.name, " is not ready");
     }
   }, {
     key: "execute",
@@ -22963,6 +22981,7 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
       });
       (0,dist_property.set)("garbo_yachtzeechain", true);
       (0,dist_property.set)("garbo_candydish", true);
+      (0,dist_property.set)("garbo_dmtDupeItem", args.minor.duplicate);
     }
   }]);
 }(Engine);
@@ -23252,15 +23271,27 @@ var Snapshot = /*#__PURE__*/function () {
 }();
 // EXTERNAL MODULE: ./node_modules/libram/dist/Clan.js
 var Clan = __webpack_require__(851);
+;// ./src/organs.ts
+var organs_templateObject;
+function organs_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+
+
+function stooperInebrietyLimit() {
+  return (0,external_kolmafia_.inebrietyLimit)() + Number((0,external_kolmafia_.myFamiliar)() !== (0,template_string/* $familiar */.oH)(organs_templateObject || (organs_templateObject = organs_taggedTemplateLiteral(["Stooper"]))));
+}
+function areOrgansFull() {
+  return (0,external_kolmafia_.myFullness)() >= (0,external_kolmafia_.fullnessLimit)() && (0,external_kolmafia_.myInebriety)() >= stooperInebrietyLimit() - 1 && (0,external_kolmafia_.mySpleenUse)() >= (0,external_kolmafia_.spleenLimit)();
+}
+function isStooperDrunk() {
+  return (0,external_kolmafia_.myInebriety)() >= stooperInebrietyLimit();
+}
+function isOverdrunk() {
+  return (0,external_kolmafia_.myInebriety)() > stooperInebrietyLimit();
+}
 ;// ./src/paths/common.ts
 var common_templateObject, common_templateObject2, common_templateObject3, common_templateObject4, common_templateObject5, common_templateObject6, common_templateObject7, common_templateObject8, common_templateObject9, common_templateObject0, common_templateObject1, common_templateObject10, common_templateObject11, common_templateObject12, common_templateObject13, common_templateObject14, common_templateObject15, common_templateObject16, common_templateObject17, common_templateObject18, common_templateObject19, common_templateObject20, common_templateObject21, common_templateObject22, common_templateObject23, common_templateObject24, common_templateObject25, common_templateObject26, common_templateObject27, common_templateObject28, common_templateObject29, common_templateObject30, common_templateObject31;
-function common_toConsumableArray(r) { return common_arrayWithoutHoles(r) || common_iterableToArray(r) || common_unsupportedIterableToArray(r) || common_nonIterableSpread(); }
-function common_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function common_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return common_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? common_arrayLikeToArray(r, a) : void 0; } }
-function common_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function common_arrayWithoutHoles(r) { if (Array.isArray(r)) return common_arrayLikeToArray(r); }
-function common_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function common_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+
 
 
 
@@ -23279,10 +23310,8 @@ function pullAll() {
   };
 }
 function breakfast() {
-  var after = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : [];
   return [breakStone(), {
     name: "Closet Meat",
-    after: after,
     completed: () => (0,external_kolmafia_.myMeat)() <= args.minor.maxmeat || (0,external_kolmafia_.myClosetMeat)() > 0,
     do: () => (0,external_kolmafia_.cliExecute)("closet put ".concat((0,external_kolmafia_.myMeat)() - args.minor.maxmeat, " meat")),
     limit: {
@@ -23290,7 +23319,6 @@ function breakfast() {
     }
   }, {
     name: "Rain-Doh",
-    after: after,
     completed: () => !(0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject2 || (common_templateObject2 = common_taggedTemplateLiteral(["can of Rain-Doh"])))),
     do: () => (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(common_templateObject3 || (common_templateObject3 = common_taggedTemplateLiteral(["can of Rain-Doh"])))),
     limit: {
@@ -23298,7 +23326,6 @@ function breakfast() {
     }
   }, {
     name: "Astral Constainer",
-    after: after,
     completed: () => astralContainers.every(item => !(0,lib/* have */.HO)(item)),
     do: () => astralContainers.filter(item => (0,lib/* have */.HO)(item)).forEach(item => (0,external_kolmafia_.use)(item)),
     limit: {
@@ -23306,7 +23333,6 @@ function breakfast() {
     }
   }, {
     name: "Every Skill",
-    after: after,
     completed: () => (0,dist_property.get)("_bookOfEverySkillUsed", false),
     do: () => (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(common_templateObject4 || (common_templateObject4 = common_taggedTemplateLiteral(["The Big Book of Every Skill"])))),
     limit: {
@@ -23314,7 +23340,6 @@ function breakfast() {
     }
   }, {
     name: "Enable Reverser",
-    after: after,
     completed: () => (0,dist_property.get)("backupCameraReverserEnabled"),
     do: () => (0,external_kolmafia_.cliExecute)("backupcamera reverser on"),
     limit: {
@@ -23322,7 +23347,6 @@ function breakfast() {
     }
   }, {
     name: "Tune Moon",
-    after: after,
     completed: () => (0,external_kolmafia_.mySign)() === args.minor.tune || (0,dist_property.get)("moonTuned"),
     do: () => (0,external_kolmafia_.cliExecute)("spoon ".concat(args.minor.tune)),
     limit: {
@@ -23330,11 +23354,10 @@ function breakfast() {
     }
   }, {
     name: "Duplicate",
-    after: after,
-    ready: () => (0,lib/* have */.HO)(args.minor.duplicate) && (0,dist_property.get)("encountersUntilDMTChoice") <= (0,template_string/* $familiar */.oH)(common_templateObject5 || (common_templateObject5 = common_taggedTemplateLiteral(["Machine Elf"]))).fightsLimit - (0,template_string/* $familiar */.oH)(common_templateObject6 || (common_templateObject6 = common_taggedTemplateLiteral(["Machine Elf"]))).fightsToday,
+    optional: true,
+    ready: () => (0,external_kolmafia_.myAdventures)() > 0 && !isStooperDrunk() && (0,dist_property.get)("encountersUntilDMTChoice") <= (0,template_string/* $familiar */.oH)(common_templateObject5 || (common_templateObject5 = common_taggedTemplateLiteral(["Machine Elf"]))).fightsLimit - (0,template_string/* $familiar */.oH)(common_templateObject6 || (common_templateObject6 = common_taggedTemplateLiteral(["Machine Elf"]))).fightsToday,
     completed: () => (0,dist_property.get)("lastDMTDuplication") >= (0,external_kolmafia_.myAscensions)(),
     prepare: () => {
-      if ((0,external_kolmafia_.itemAmount)(args.minor.duplicate) === 0) (0,external_kolmafia_.takeCloset)(1, args.minor.duplicate);
       (0,dist_property.set)("choiceAdventure1125", "1&iid=".concat((0,external_kolmafia_.toInt)(args.minor.duplicate)));
     },
     do: (0,template_string/* $location */.uS)(common_templateObject7 || (common_templateObject7 = common_taggedTemplateLiteral(["The Deep Machine Tunnels"]))),
@@ -23347,7 +23370,7 @@ function breakfast() {
     },
     acquire: () => [{
       item: args.minor.duplicate,
-      price: 0
+      get: () => (0,external_kolmafia_.takeCloset)(1, args.minor.duplicate)
     }],
     choices: {
       1119: 4
@@ -23363,7 +23386,6 @@ function breakfast() {
     }
   }, {
     name: "Detective Solver",
-    after: after,
     completed: () => (0,dist_property.get)("_detectiveCasesCompleted") >= 3,
     do: () => cliExecuteThrow("Detective Solver"),
     limit: {
@@ -23371,7 +23393,6 @@ function breakfast() {
     }
   }, {
     name: "Clan Fortune",
-    after: after,
     completed: () => (0,dist_property.get)("_clanFortuneConsultUses") >= 3 || !(0,external_kolmafia_.isOnline)("CheeseFax"),
     do: () => Clan/* Clan */.j.with("Bonus Adventures from Hell", () => (0,external_kolmafia_.cliExecute)("fortune ".concat((0,external_kolmafia_.getPlayerId)("CheeseFax")))),
     post: () => (0,external_kolmafia_.wait)(10),
@@ -23380,7 +23401,6 @@ function breakfast() {
     }
   }, {
     name: "Breakfast",
-    after: after,
     completed: () => (0,dist_property.get)("breakfastCompleted"),
     do: () => (0,external_kolmafia_.cliExecute)("breakfast"),
     limit: {
@@ -23394,10 +23414,12 @@ function fullnessToRemove() {
   return (drinkDocClock ? 2 : 0) + (drinkMadLiquor ? 1 : 0);
 }
 function batfellow() {
+  if (!args.minor.batfellow) return [];
   return [{
     name: "Kickstart Liver",
+    optional: true,
     completed: () => (0,external_kolmafia_.myInebriety)() >= 2 || (0,dist_property.get)("_mrBurnsgerEaten"),
-    ready: () => args.minor.batfellow && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject10 || (common_templateObject10 = common_taggedTemplateLiteral(["Mr. Burnsger"])))) && (0,lib/* getRemainingStomach */.O9)() >= 4,
+    ready: () => (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject10 || (common_templateObject10 = common_taggedTemplateLiteral(["Mr. Burnsger"])))) && (0,lib/* getRemainingStomach */.O9)() >= 4,
     do: () => {
       withCloseted((0,template_string/* $items */.Tt)(common_templateObject11 || (common_templateObject11 = common_taggedTemplateLiteral(["mime army shotglass"]))), () => {
         if ((0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject12 || (common_templateObject12 = common_taggedTemplateLiteral(["astral pilsner"]))), 2)) (0,external_kolmafia_.drink)((0,template_string/* $item */.K8)(common_templateObject13 || (common_templateObject13 = common_taggedTemplateLiteral(["astral pilsner"]))), 2);else if ((0,external_kolmafia_.mallPrice)((0,template_string/* $item */.K8)(common_templateObject14 || (common_templateObject14 = common_taggedTemplateLiteral(["splendid martini"])))) < 20000) (0,external_kolmafia_.drink)((0,template_string/* $item */.K8)(common_templateObject15 || (common_templateObject15 = common_taggedTemplateLiteral(["splendid martini"]))), 2);else throw new Error("Unable to find a suitable booze to kickstart our liver with.");
@@ -23409,8 +23431,9 @@ function batfellow() {
     }
   }, {
     name: "Burnsger",
+    optional: true,
     completed: () => (0,dist_property.get)("_mrBurnsgerEaten"),
-    ready: () => args.minor.batfellow && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject17 || (common_templateObject17 = common_taggedTemplateLiteral(["Mr. Burnsger"])))) && (0,lib/* getRemainingStomach */.O9)() >= 4 && (0,external_kolmafia_.myInebriety)() >= 2,
+    ready: () => (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject17 || (common_templateObject17 = common_taggedTemplateLiteral(["Mr. Burnsger"])))) && (0,lib/* getRemainingStomach */.O9)() >= 4 && (0,external_kolmafia_.myInebriety)() >= 2,
     prepare: () => {
       if (!(0,dist_property.get)("_milkOfMagnesiumUsed")) {
         (0,external_kolmafia_.retrieveItem)((0,template_string/* $item */.K8)(common_templateObject18 || (common_templateObject18 = common_taggedTemplateLiteral(["milk of magnesium"]))));
@@ -23424,7 +23447,6 @@ function batfellow() {
   }, {
     name: "Kickstart Stomach",
     completed: () => (0,external_kolmafia_.myFullness)() >= fullnessToRemove(),
-    ready: () => args.minor.batfellow,
     prepare: () => {
       if (!(0,dist_property.get)("_milkOfMagnesiumUsed")) {
         (0,external_kolmafia_.retrieveItem)((0,template_string/* $item */.K8)(common_templateObject21 || (common_templateObject21 = common_taggedTemplateLiteral(["milk of magnesium"]))));
@@ -23441,8 +23463,9 @@ function batfellow() {
     }
   }, {
     name: "Doc Clock",
+    optional: true,
     completed: () => (0,dist_property.get)("_docClocksThymeCocktailDrunk"),
-    ready: () => args.minor.batfellow && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject25 || (common_templateObject25 = common_taggedTemplateLiteral(["Doc Clock's thyme cocktail"])))) && (0,lib/* getRemainingLiver */.HC)() >= 4 && (0,external_kolmafia_.myFullness)() >= 2,
+    ready: () => (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject25 || (common_templateObject25 = common_taggedTemplateLiteral(["Doc Clock's thyme cocktail"])))) && (0,lib/* getRemainingLiver */.HC)() >= 4 && (0,external_kolmafia_.myFullness)() >= 2,
     do: () => (0,external_kolmafia_.drink)((0,template_string/* $item */.K8)(common_templateObject26 || (common_templateObject26 = common_taggedTemplateLiteral(["Doc Clock's thyme cocktail"])))),
     effects: (0,template_string/* $effects */.fK)(common_templateObject27 || (common_templateObject27 = common_taggedTemplateLiteral(["Ode to Booze"]))),
     limit: {
@@ -23450,8 +23473,9 @@ function batfellow() {
     }
   }, {
     name: "Mad Liquor",
+    optional: true,
     completed: () => (0,dist_property.get)("_madLiquorDrunk"),
-    ready: () => args.minor.batfellow && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject28 || (common_templateObject28 = common_taggedTemplateLiteral(["The Mad Liquor"])))) && (0,lib/* getRemainingLiver */.HC)() >= 3 && (0,external_kolmafia_.myFullness)() >= 1,
+    ready: () => (0,lib/* have */.HO)((0,template_string/* $item */.K8)(common_templateObject28 || (common_templateObject28 = common_taggedTemplateLiteral(["The Mad Liquor"])))) && (0,lib/* getRemainingLiver */.HC)() >= 3 && (0,external_kolmafia_.myFullness)() >= 1,
     do: () => (0,external_kolmafia_.drink)((0,template_string/* $item */.K8)(common_templateObject29 || (common_templateObject29 = common_taggedTemplateLiteral(["The Mad Liquor"])))),
     effects: (0,template_string/* $effects */.fK)(common_templateObject30 || (common_templateObject30 = common_taggedTemplateLiteral(["Ode to Booze"]))),
     limit: {
@@ -23460,10 +23484,8 @@ function batfellow() {
   }];
 }
 function duffo() {
-  var after = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : [];
   return [{
     name: "Party Fair",
-    after: common_toConsumableArray(after),
     completed: () => (0,dist_property.get)("_questPartyFair") !== "unstarted",
     do: () => {
       (0,external_kolmafia_.visitUrl)((0,external_kolmafia_.toUrl)((0,template_string/* $location */.uS)(common_templateObject31 || (common_templateObject31 = common_taggedTemplateLiteral(["The Neverending Party"])))));
@@ -23478,7 +23500,6 @@ function duffo() {
     }
   }, {
     name: "Duffo",
-    after: [].concat(common_toConsumableArray(after), ["Party Fair"]),
     completed: () => (0,dist_property.get)("_questPartyFairProgress") !== "" || ["", "finished"].includes((0,dist_property.get)("_questPartyFair")) || !["food", "booze"].includes((0,dist_property.get)("_questPartyFairQuest")),
     do: () => cliExecuteThrow("duffo go"),
     post: () => Clan/* Clan */.j.join("Margaretting Tye"),
@@ -23503,10 +23524,8 @@ function noPvPStances() {
   return page.match(pattern) !== null;
 }
 function pvp() {
-  var after = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : [];
   return [{
     name: "Pledge Allegiance",
-    after: after,
     completed: () => !(0,external_kolmafia_.visitUrl)("peevpee.php?place=fight").includes("Pledge allegiance to"),
     do: () => (0,external_kolmafia_.visitUrl)("peevpee.php?action=pledge&place=fight&pwd"),
     limit: {
@@ -23514,7 +23533,6 @@ function pvp() {
     }
   }, {
     name: "Swagger",
-    after: [].concat(common_toConsumableArray(after), ["Pledge Allegiance"]),
     ready: () => (0,external_kolmafia_.hippyStoneBroken)(),
     completed: () => (0,external_kolmafia_.pvpAttacksLeft)() === 0 || noPvPStances(),
     do: () => {
@@ -23592,7 +23610,7 @@ function casualQuest() {
       limit: {
         tries: 1
       }
-    }, breakStone()].concat(casual_toConsumableArray(duffo([])), [{
+    }, breakStone()].concat(casual_toConsumableArray(duffo()), [{
       name: "Run",
       ready: () => (0,external_kolmafia_.myPath)() === (0,template_string/* $path */.gP)(casual_templateObject4 || (casual_templateObject4 = casual_taggedTemplateLiteral(["none"]))),
       completed: () => step("questL13Final") > 11 && (0,lib/* have */.HO)((0,template_string/* $skill */.Co)(casual_templateObject5 || (casual_templateObject5 = casual_taggedTemplateLiteral(["Liver of Steel"])))),
@@ -23823,7 +23841,7 @@ function robotQuest() {
 // EXTERNAL MODULE: ./node_modules/libram/dist/resources/2024/AprilingBandHelmet.js
 var AprilingBandHelmet = __webpack_require__(438);
 ;// ./src/paths/smol.ts
-var smol_templateObject, smol_templateObject2, smol_templateObject3, smol_templateObject4, smol_templateObject5, smol_templateObject6, smol_templateObject7, smol_templateObject8, smol_templateObject9, smol_templateObject0, smol_templateObject1, smol_templateObject10, smol_templateObject11, smol_templateObject12, smol_templateObject13, smol_templateObject14, smol_templateObject15, smol_templateObject16, smol_templateObject17;
+var smol_templateObject, smol_templateObject2, smol_templateObject3, smol_templateObject4, smol_templateObject5, smol_templateObject6, smol_templateObject7, smol_templateObject8, smol_templateObject9, smol_templateObject0, smol_templateObject1, smol_templateObject10, smol_templateObject11, smol_templateObject12, smol_templateObject13, smol_templateObject14, smol_templateObject15, smol_templateObject16, smol_templateObject17, smol_templateObject18;
 function smol_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
 
 
@@ -23873,6 +23891,7 @@ function smolQuest() {
       }
     }, breakStone(), {
       name: "Run",
+      ready: () => (0,external_kolmafia_.myPath)() === (0,template_string/* $path */.gP)(smol_templateObject6 || (smol_templateObject6 = smol_taggedTemplateLiteral(["A Shrunken Adventurer am I"]))),
       completed: () => step("questL13Final") > 11,
       do: () => (0,external_kolmafia_.cliExecute)("loopstar"),
       limit: {
@@ -23881,7 +23900,7 @@ function smolQuest() {
       tracking: "Run"
     }, {
       name: "Prism",
-      completed: () => (0,external_kolmafia_.myPath)() !== (0,template_string/* $path */.gP)(smol_templateObject6 || (smol_templateObject6 = smol_taggedTemplateLiteral(["A Shrunken Adventurer am I"]))),
+      completed: () => (0,external_kolmafia_.myPath)() !== (0,template_string/* $path */.gP)(smol_templateObject7 || (smol_templateObject7 = smol_taggedTemplateLiteral(["A Shrunken Adventurer am I"]))),
       do: () => (0,external_kolmafia_.visitUrl)("place.php?whichplace=nstower&action=ns_11_prism"),
       limit: {
         tries: 1
@@ -23889,25 +23908,24 @@ function smolQuest() {
       tracking: "Ignore"
     }, pullAll(), {
       name: "Uneat",
-      after: ["Ascend", "Prism", "Pull All"],
       completed: () => (0,lib/* getRemainingStomach */.O9)() >= 0 && (0,lib/* getRemainingLiver */.HC)() >= 0 || (0,external_kolmafia_.myInebriety)() > (0,external_kolmafia_.inebrietyLimit)() + 3,
       do: () => {
         if ((0,external_kolmafia_.myFullness)() >= 3 && (0,external_kolmafia_.myInebriety)() >= 3 && !(0,dist_property.get)("spiceMelangeUsed")) {
-          if (!(0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject7 || (smol_templateObject7 = smol_taggedTemplateLiteral(["spice melange"]))))) (0,external_kolmafia_.buy)((0,template_string/* $item */.K8)(smol_templateObject8 || (smol_templateObject8 = smol_taggedTemplateLiteral(["spice melange"]))), 600000);
-          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject9 || (smol_templateObject9 = smol_taggedTemplateLiteral(["spice melange"]))));
+          if (!(0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject8 || (smol_templateObject8 = smol_taggedTemplateLiteral(["spice melange"]))))) (0,external_kolmafia_.buy)((0,template_string/* $item */.K8)(smol_templateObject9 || (smol_templateObject9 = smol_taggedTemplateLiteral(["spice melange"]))), 600000);
+          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject0 || (smol_templateObject0 = smol_taggedTemplateLiteral(["spice melange"]))));
         }
         if ((0,lib/* getRemainingStomach */.O9)() < 0 && (0,dist_property.get)("_augSkillsCast") < 5 && !(0,dist_property.get)("_aug16Cast")) {
-          (0,external_kolmafia_.useSkill)((0,template_string/* $skill */.Co)(smol_templateObject0 || (smol_templateObject0 = smol_taggedTemplateLiteral(["Aug. 16th: Roller Coaster Day!"]))));
+          (0,external_kolmafia_.useSkill)((0,template_string/* $skill */.Co)(smol_templateObject1 || (smol_templateObject1 = smol_taggedTemplateLiteral(["Aug. 16th: Roller Coaster Day!"]))));
         }
-        if ((0,lib/* getRemainingStomach */.O9)() < 0 && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject1 || (smol_templateObject1 = smol_taggedTemplateLiteral(["distention pill"])))) && !(0,dist_property.get)("_distentionPillUsed")) {
-          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject10 || (smol_templateObject10 = smol_taggedTemplateLiteral(["distention pill"]))));
+        if ((0,lib/* getRemainingStomach */.O9)() < 0 && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject10 || (smol_templateObject10 = smol_taggedTemplateLiteral(["distention pill"])))) && !(0,dist_property.get)("_distentionPillUsed")) {
+          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject11 || (smol_templateObject11 = smol_taggedTemplateLiteral(["distention pill"]))));
         }
-        if ((0,lib/* getRemainingLiver */.HC)() < 0 && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject11 || (smol_templateObject11 = smol_taggedTemplateLiteral(["synthetic dog hair pill"])))) && !(0,dist_property.get)("_syntheticDogHairPillUsed")) {
-          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject12 || (smol_templateObject12 = smol_taggedTemplateLiteral(["synthetic dog hair pill"]))));
+        if ((0,lib/* getRemainingLiver */.HC)() < 0 && (0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject12 || (smol_templateObject12 = smol_taggedTemplateLiteral(["synthetic dog hair pill"])))) && !(0,dist_property.get)("_syntheticDogHairPillUsed")) {
+          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject13 || (smol_templateObject13 = smol_taggedTemplateLiteral(["synthetic dog hair pill"]))));
         }
         if ((0,lib/* getRemainingLiver */.HC)() < 0 && !(0,dist_property.get)("_sobrieTeaUsed")) {
-          if (!(0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject13 || (smol_templateObject13 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))))) (0,external_kolmafia_.buy)((0,template_string/* $item */.K8)(smol_templateObject14 || (smol_templateObject14 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))), 100000);
-          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject15 || (smol_templateObject15 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))));
+          if (!(0,lib/* have */.HO)((0,template_string/* $item */.K8)(smol_templateObject14 || (smol_templateObject14 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))))) (0,external_kolmafia_.buy)((0,template_string/* $item */.K8)(smol_templateObject15 || (smol_templateObject15 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))), 100000);
+          (0,external_kolmafia_.use)((0,template_string/* $item */.K8)(smol_templateObject16 || (smol_templateObject16 = smol_taggedTemplateLiteral(["cuppa Sobrie tea"]))));
         }
       },
       limit: {
@@ -23915,8 +23933,7 @@ function smolQuest() {
       }
     }, {
       name: "Reset Apriling",
-      after: ["Ascend", "Prism", "Pull All"],
-      completed: () => !AprilingBandHelmet.have() || !AprilingBandHelmet.canChangeSong() || (0,lib/* have */.HO)((0,template_string/* $effect */.iF)(smol_templateObject16 || (smol_templateObject16 = smol_taggedTemplateLiteral(["Apriling Band Celebration Bop"])))),
+      completed: () => !AprilingBandHelmet.have() || !AprilingBandHelmet.canChangeSong() || (0,lib/* have */.HO)((0,template_string/* $effect */.iF)(smol_templateObject17 || (smol_templateObject17 = smol_taggedTemplateLiteral(["Apriling Band Celebration Bop"])))),
       do: () => AprilingBandHelmet.changeSong("Apriling Band Celebration Bop"),
       limit: {
         tries: 1
@@ -23924,31 +23941,13 @@ function smolQuest() {
       tracking: "Run"
     }, {
       name: "Organ",
-      after: ["Ascend", "Prism", "Pull All", "Uneat"],
-      completed: () => (0,lib/* have */.HO)((0,template_string/* $skill */.Co)(smol_templateObject17 || (smol_templateObject17 = smol_taggedTemplateLiteral(["Liver of Steel"])))),
+      completed: () => (0,lib/* have */.HO)((0,template_string/* $skill */.Co)(smol_templateObject18 || (smol_templateObject18 = smol_taggedTemplateLiteral(["Liver of Steel"])))),
       do: () => (0,external_kolmafia_.cliExecute)("loopstar goal=organ"),
       limit: {
         tries: 1
       }
     }]
   };
-}
-;// ./src/organs.ts
-var organs_templateObject;
-function organs_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
-
-
-function stooperInebrietyLimit() {
-  return (0,external_kolmafia_.inebrietyLimit)() + Number((0,external_kolmafia_.myFamiliar)() !== (0,template_string/* $familiar */.oH)(organs_templateObject || (organs_templateObject = organs_taggedTemplateLiteral(["Stooper"]))));
-}
-function areOrgansFull() {
-  return (0,external_kolmafia_.myFullness)() >= (0,external_kolmafia_.fullnessLimit)() && (0,external_kolmafia_.myInebriety)() >= stooperInebrietyLimit() - 1 && (0,external_kolmafia_.mySpleenUse)() >= (0,external_kolmafia_.spleenLimit)();
-}
-function isStooperDrunk() {
-  return (0,external_kolmafia_.myInebriety)() >= stooperInebrietyLimit();
-}
-function isOverdrunk() {
-  return (0,external_kolmafia_.myInebriety)() > stooperInebrietyLimit();
 }
 ;// ./src/strategies/common.ts
 var strategies_common_templateObject, strategies_common_templateObject2, strategies_common_templateObject3, strategies_common_templateObject4, strategies_common_templateObject5, strategies_common_templateObject6, strategies_common_templateObject7, strategies_common_templateObject8, strategies_common_templateObject9, strategies_common_templateObject0, strategies_common_templateObject1, strategies_common_templateObject10;
@@ -24587,15 +24586,12 @@ function main(command) {
     Args.showHelp(args);
     return;
   }
+  if (!isDMTDuplicable(args.minor.duplicate)) {
+    throw "".concat(args.minor.duplicate, " cannot be duplicated; change it with the \"duplicate\" argument");
+  }
   var tasks = getTasks(planDay().quests);
-
-  // Abort during the prepare() step of the specified task
-  if (args.debug.abort) {
-    var to_abort = tasks.find(task => task.name === args.debug.abort);
-    if (!to_abort) throw "Unable to identify task ".concat(args.debug.abort);
-    to_abort.prepare = () => {
-      throw "Abort requested on task ".concat(to_abort.name);
-    };
+  if (args.debug.abort && !tasks.some(task => task.name === args.debug.abort)) {
+    throw "Unable to identify task ".concat(args.debug.abort);
   }
   var engine = new LoopEngine(tasks, (_args$debug$completed = (_args$debug$completed2 = args.debug.completedtasks) === null || _args$debug$completed2 === void 0 ? void 0 : _args$debug$completed2.split(",")) !== null && _args$debug$completed !== void 0 ? _args$debug$completed : [], "looper");
   try {
@@ -24608,6 +24604,21 @@ function main(command) {
     engine.destruct();
   }
   printFulldaySnapshot();
+  if (engine.skippedTasks.size > 0) {
+    (0,external_kolmafia_.print)("Skipped optional tasks:");
+    var _iterator = main_createForOfIteratorHelper(engine.skippedTasks),
+      _step;
+    try {
+      for (_iterator.s(); !(_step = _iterator.n()).done;) {
+        var name = _step.value;
+        (0,external_kolmafia_.print)(name);
+      }
+    } catch (err) {
+      _iterator.e(err);
+    } finally {
+      _iterator.f();
+    }
+  }
   var _rolloverTurns = rolloverTurns(),
     actual = _rolloverTurns.actual,
     lost = _rolloverTurns.lost;
@@ -24615,11 +24626,11 @@ function main(command) {
   (0,external_kolmafia_.print)("Will lose ".concat(lost, " turns to rollover"), lost > 0 ? "red" : "black");
 }
 function listTasks(engine) {
-  var _iterator = main_createForOfIteratorHelper(engine.tasks),
-    _step;
+  var _iterator2 = main_createForOfIteratorHelper(engine.tasks),
+    _step2;
   try {
-    for (_iterator.s(); !(_step = _iterator.n()).done;) {
-      var task = _step.value;
+    for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
+      var task = _step2.value;
       if (task.completed()) {
         debug("".concat(task.name, ": Done"), "blue");
       } else if (engine.available(task)) {
@@ -24629,9 +24640,9 @@ function listTasks(engine) {
       }
     }
   } catch (err) {
-    _iterator.e(err);
+    _iterator2.e(err);
   } finally {
-    _iterator.f();
+    _iterator2.f();
   }
 }
 function printFulldaySnapshot() {
