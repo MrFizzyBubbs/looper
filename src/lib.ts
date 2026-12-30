@@ -131,13 +131,7 @@ export function rolloverTurns(): {
   actual: number;
   lost: number;
 } {
-  const base =
-    myAdventures() +
-    40 +
-    numericModifier("Adventures") +
-    clamp(2 * get("_resolutionAdv"), 0, 10) +
-    get("_gibbererAdv") +
-    get("_hareAdv");
+  const base = myAdventures() + numericModifier("Adventures");
 
   return {
     actual:
