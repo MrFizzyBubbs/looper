@@ -21,13 +21,8 @@ export function main(command?: string): void {
 
   const tasks = getTasks(planDay().quests);
 
-  // Abort during the prepare() step of the specified task
-  if (args.debug.abort) {
-    const to_abort = tasks.find((task) => task.name === args.debug.abort);
-    if (!to_abort) throw `Unable to identify task ${args.debug.abort}`;
-    to_abort.prepare = (): void => {
-      throw `Abort requested on task ${to_abort.name}`;
-    };
+  if (args.debug.abort && !tasks.some((task) => task.name === args.debug.abort)) {
+    throw `Unable to identify task ${args.debug.abort}`;
   }
 
   const engine = new LoopEngine(tasks, args.debug.completedtasks?.split(",") ?? [], "looper");

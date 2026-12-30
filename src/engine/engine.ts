@@ -38,6 +38,7 @@ export class LoopEngine extends Engine<never, LoopTask> {
    */
   public getNextTask(): LoopTask | undefined {
     for (const task of this.tasks) {
+      if (task.name === args.debug.abort) throw `Abort requested on task ${task.name}`;
       if (task.completed()) continue;
       if (this.available(task)) {
         this.skippedTasks.delete(task.name);

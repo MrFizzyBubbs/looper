@@ -72,7 +72,7 @@ export const args = Args.create("looper", "MrFizzyBubbs' full-day script", {
   }),
   debug: Args.group("Debug Options", {
     abort: Args.string({
-      help: "If given, abort during the prepare() step for the task with matching name.",
+      help: "If given, abort on reaching the task with matching name, even if it is already completed.",
     }),
     confirm: Args.flag({
       help: "Whether the user must confirm execution of each unique task.",
