@@ -33,7 +33,7 @@ import { breakStone, pullAll } from "./common";
 
 export function smolQuest(): LoopQuest {
   return {
-    name: "Community Service",
+    name: "Smol",
     tasks: [
       {
         name: "Pizza of Legend",
