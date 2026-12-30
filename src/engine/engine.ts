@@ -1,7 +1,7 @@
 import { Engine, Quest, Task } from "grimoire-kolmafia";
 import { printProfits, ProfitTracker } from "./profits";
 import { userConfirm } from "kolmafia";
-import { $effect, get, have, Kmail, PropertiesManager, set, uneffect } from "libram";
+import { $effect, get, have, PropertiesManager, set, uneffect } from "libram";
 import { args } from "../args";
 import { debug } from "../lib";
 
@@ -83,17 +83,6 @@ export class LoopEngine extends Engine<never, LoopTask> {
 
   destruct(): void {
     super.destruct();
-
-    Kmail.delete(
-      Kmail.inbox().filter((k) =>
-        [
-          "Lady Spookyraven's Ghost",
-          "The Loathing Postal Service",
-          "CheeseFax",
-          "OnlyFax",
-        ].includes(k.senderName)
-      )
-    );
     printProfits(this.profits.all());
   }
 

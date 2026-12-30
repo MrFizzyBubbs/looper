@@ -1,5 +1,5 @@
 import { cliExecute, print, visitUrl, wait } from "kolmafia";
-import { get } from "libram";
+import { get, Kmail } from "libram";
 import { args } from "./args";
 import { LoopQuest } from "./engine/engine";
 import { isHalloween } from "./lib";
@@ -24,7 +24,7 @@ export type Day = {
 export function planDay(): Day {
   const strategy = resolveStrategy(args.major.strategy);
   const path = args.major.path;
-  return { strategy, path, quests: [setupQuest(), ...questsFor(path, strategy)] };
+  return { strategy, path, quests: [setupQuest(), ...questsFor(path, strategy), cleanupQuest()] };
 }
 
 function setupQuest(): LoopQuest {
@@ -35,6 +35,30 @@ function setupQuest(): LoopQuest {
         name: "Git Update",
         completed: () => get("_gitUpdated", false),
         do: () => cliExecute("git update"),
+        limit: { tries: 1 },
+      },
+    ],
+  };
+}
+
+function unwantedKmail(): Kmail[] {
+  const senders = [
+    "Lady Spookyraven's Ghost",
+    "The Loathing Postal Service",
+    "CheeseFax",
+    "OnlyFax",
+  ];
+  return Kmail.inbox().filter((kmail) => senders.includes(kmail.senderName));
+}
+
+function cleanupQuest(): LoopQuest {
+  return {
+    name: "Cleanup",
+    tasks: [
+      {
+        name: "Kmail",
+        completed: () => unwantedKmail().length === 0,
+        do: () => Kmail.delete(unwantedKmail()),
         limit: { tries: 1 },
       },
     ],
