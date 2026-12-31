@@ -14237,7 +14237,6 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
           // Don't hide the error that stopped the day
           (0,external_kolmafia_namespaceObject.print)("Unable to take the last profit count: ".concat(error), "red");
         }
-        printReport(this.ledger);
       }
     }
   }, {
@@ -17685,7 +17684,7 @@ function resolveStrategy(requested) {
   });
   if (requested === "auto") {
     (0,external_kolmafia_namespaceObject.print)("Auto-selecting ".concat(strategy.name, " strategy"), "blue");
-    (0,external_kolmafia_namespaceObject.wait)(5);
+    if (!args.debug.list) (0,external_kolmafia_namespaceObject.wait)(5);
   }
   return strategy;
 }
@@ -17717,6 +17716,7 @@ function main_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.len
 
 
 
+
 function main(command) {
   var _args$debug$completed, _args$debug$completed2;
   Args.fill(args, command);
@@ -17740,6 +17740,7 @@ function main(command) {
     engine.run();
   } finally {
     engine.destruct();
+    if (!args.debug.list) printReport(engine.ledger);
   }
   if (engine.skippedTasks.size > 0) {
     (0,external_kolmafia_namespaceObject.print)("Skipped optional tasks:");
