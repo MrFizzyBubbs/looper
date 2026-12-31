@@ -2,11 +2,8 @@ import { Args, getTasks } from "grimoire-kolmafia";
 import { print } from "kolmafia";
 import { args } from "./args";
 import { LoopEngine } from "./engine/engine";
-import { debug, isDMTDuplicable, loopValue, numberWithCommas, rolloverTurns } from "./lib";
-import { Snapshot } from "./snapshot";
+import { debug, isDMTDuplicable, rolloverTurns } from "./lib";
 import { planDay } from "./day";
-
-const snapshotStart = Snapshot.importOrCreate("Start");
 
 export function main(command?: string): void {
   Args.fill(args, command);
@@ -25,7 +22,7 @@ export function main(command?: string): void {
     throw `Unable to identify task ${args.debug.abort}`;
   }
 
-  const engine = new LoopEngine(tasks, args.debug.completedtasks?.split(",") ?? [], "looper");
+  const engine = new LoopEngine(tasks, args.debug.completedtasks?.split(",") ?? []);
   try {
     if (args.debug.list) {
       listTasks(engine);
@@ -36,8 +33,6 @@ export function main(command?: string): void {
   } finally {
     engine.destruct();
   }
-
-  printFulldaySnapshot();
 
   if (engine.skippedTasks.size > 0) {
     print("Skipped optional tasks:");
@@ -58,26 +53,5 @@ function listTasks(engine: LoopEngine): void {
     } else {
       debug(`${task.name}: Not Available`, "red");
     }
-  }
-}
-
-function printFulldaySnapshot() {
-  const { meat, items, itemDetails } = Snapshot.current().diff(snapshotStart).value(loopValue);
-  const winners = itemDetails.sort((a, b) => b.value - a.value).slice(0, 5);
-  const losers = itemDetails.sort((a, b) => b.value - a.value).slice(-5);
-
-  print("");
-  print(
-    `So far today, you have generated ${numberWithCommas(
-      meat + items
-    )} meat, with ${numberWithCommas(meat)} raw meat and ${numberWithCommas(items)} from items`
-  );
-  print("Extreme Items:");
-  for (const detail of [...winners, ...losers]) {
-    print(
-      `${numberWithCommas(detail.quantity)} ${detail.item} worth ${numberWithCommas(
-        Math.round(detail.value)
-      )} total`
-    );
   }
 }

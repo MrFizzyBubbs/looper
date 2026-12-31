@@ -1,11 +1,13 @@
 import { Engine, Quest, Task } from "grimoire-kolmafia";
-import { printProfits, ProfitTracker } from "./profits";
-import { userConfirm } from "kolmafia";
+import { print, userConfirm } from "kolmafia";
 import { $effect, get, have, PropertiesManager, set, uneffect } from "libram";
 import { args } from "../args";
 import { debug } from "../lib";
+import { Ledger } from "./ledger";
+import { createLedger, printReport } from "./profits";
 
 export type LoopTask = Task & {
+  /** Report this task's profit under this name within its quest, instead of "Other". */
   tracking?: string;
   /** Skip this task while it is not ready, instead of stopping the day. */
   optional?: boolean;
@@ -13,11 +15,11 @@ export type LoopTask = Task & {
 export type LoopQuest = Quest<LoopTask>;
 
 export class LoopEngine extends Engine<never, LoopTask> {
-  profits: ProfitTracker;
+  ledger: Ledger;
   /** Optional tasks that were not ready when their turn came and have not run since. */
   skippedTasks = new Set<string>();
 
-  constructor(tasks: LoopTask[], completedTasks: string[], key: string) {
+  constructor(tasks: LoopTask[], completedTasks: string[]) {
     const completed_set = new Set<string>(completedTasks.map((n) => n.trim()));
     // Completed tasks are always completed
     tasks = tasks.map((task) => {
@@ -25,7 +27,7 @@ export class LoopEngine extends Engine<never, LoopTask> {
       return task;
     });
     super(tasks);
-    this.profits = new ProfitTracker(key);
+    this.ledger = createLedger();
 
     for (const task of completed_set) {
       if (!this.tasks_by_name.has(task)) debug(`Warning: Unknown completedtask ${task}`);
@@ -61,29 +63,34 @@ export class LoopEngine extends Engine<never, LoopTask> {
     return `Task ${task.name} is not ready`;
   }
 
-  execute(task: LoopTask): void {
+  run(actions?: number): void {
     try {
-      if (args.debug.confirm && !userConfirm(`Executing ${task.name}, continue?`)) {
-        throw `User rejected execution of task ${task.name}`;
-      }
-
-      super.execute(task);
+      super.run(actions);
     } finally {
-      const questName = task.name.split("/")[0];
-      this.profits.record(`${questName}@${task.tracking ?? "Other"}`);
-      this.profits.save();
+      try {
+        this.ledger.close();
+      } catch (error) {
+        // Don't hide the error that stopped the day
+        print(`Unable to take the last profit count: ${error}`, "red");
+      }
+      printReport(this.ledger);
     }
+  }
+
+  execute(task: LoopTask): void {
+    if (args.debug.confirm && !userConfirm(`Executing ${task.name}, continue?`)) {
+      throw `User rejected execution of task ${task.name}`;
+    }
+
+    const questName = task.name.split("/")[0];
+    this.ledger.switchTo(`${questName}@${task.tracking ?? "Other"}`);
+    super.execute(task);
   }
 
   post(task: LoopTask): void {
     super.post(task);
     if (get("_lastCombatLost")) throw "Fight was lost; stop.";
     if (have($effect`Beaten Up`)) uneffect($effect`Beaten Up`);
-  }
-
-  destruct(): void {
-    super.destruct();
-    printProfits(this.profits.all());
   }
 
   initPropertiesManager(manager: PropertiesManager): void {

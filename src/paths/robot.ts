@@ -61,7 +61,6 @@ export function robotQuest(): LoopQuest {
         completed: () => myPath() !== $path`You, Robot`,
         do: () => visitUrl("place.php?whichplace=nstower&action=ns_11_prism"),
         limit: { tries: 1 },
-        tracking: "Ignore",
       },
       // TODO apriling, organ
     ],

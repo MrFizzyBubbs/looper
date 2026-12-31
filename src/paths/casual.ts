@@ -67,7 +67,6 @@ export function casualQuest(): LoopQuest {
         completed: () => getStep("questL13Final", QuestState.UNSTARTED) === QuestState.FINISHED,
         do: () => visitUrl("place.php?whichplace=nstower&action=ns_11_prism"),
         limit: { tries: 1 },
-        tracking: "Ignore",
       },
     ],
   };
