@@ -5,7 +5,7 @@
   "repository": "https://github.com/MrFizzyBubbs/looper",
   "main": "main.js",
   "scripts": {
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "node --test --test-timeout=20000 \"test/**/*.test.js\"",
     "build": "yarn run build:types && yarn run build:js",
     "build:types": "tsc",
     "build:js": "webpack",
