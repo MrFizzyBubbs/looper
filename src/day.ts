@@ -94,7 +94,7 @@ function resolveStrategy(requested: string): Strategy {
   });
   if (requested === "auto") {
     print(`Auto-selecting ${strategy.name} strategy`, "blue");
-    wait(5);
+    if (!args.debug.list) wait(5);
   }
   return strategy;
 }
