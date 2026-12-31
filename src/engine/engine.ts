@@ -3,8 +3,8 @@ import { print, userConfirm } from "kolmafia";
 import { $effect, get, have, PropertiesManager, set, uneffect } from "libram";
 import { args } from "../args";
 import { debug } from "../lib";
-import { Ledger } from "./ledger";
-import { createLedger } from "./profits";
+import { Ledger } from "../profit/ledger";
+import { createLedger } from "../profit/report";
 
 export type LoopTask = Task & {
   /** Report this task's profit under this name within its quest, instead of "Other". */

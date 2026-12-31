@@ -1,7 +1,7 @@
 import { bufferToFile, fileToBuffer, myName, print, todayToString, toItem } from "kolmafia";
 import { sumNumbers } from "libram";
 import { loopValue, numberWithCommas } from "../lib";
-import { countOwned } from "../snapshot";
+import { countOwned } from "./count";
 import { Ledger, Line, OUTSIDE } from "./ledger";
 
 export function createLedger(): Ledger {

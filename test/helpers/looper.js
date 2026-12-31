@@ -84,7 +84,7 @@ function loadLooper({ game: overrides = {}, modules = {} } = {}) {
   });
   const replaced = new Map(
     Object.entries({
-      "src/snapshot": { countOwned: () => ({ meat: 0, items: {}, turns: 0, time: 0 }) },
+      "src/profit/count": { countOwned: () => ({ meat: 0, items: {}, turns: 0, time: 0 }) },
       ...modules,
     }).map(([name, exports]) => [path.join(root, `${name}.ts`), exports])
   );
