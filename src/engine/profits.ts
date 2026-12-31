@@ -2,7 +2,7 @@ import { bufferToFile, fileToBuffer, myName, print, todayToString, toItem } from
 import { sumNumbers } from "libram";
 import { loopValue, numberWithCommas } from "../lib";
 import { countOwned } from "../snapshot";
-import { Ledger, Line } from "./ledger";
+import { Ledger, Line, OUTSIDE } from "./ledger";
 
 export function createLedger(): Ledger {
   const path = `profit/${myName()}/ledger.json`;
@@ -26,10 +26,11 @@ function sumLines(lines: Line[]): Line {
 }
 
 function printLine(name: string, { meat, items, turns, hours }: Line, color: string): void {
+  const time = name === OUTSIDE ? "" : ` + ${hours.toFixed(2)} hours`;
   print(
     `${name}: ${numberWithCommas(meat)} meat + ${numberWithCommas(
       Math.round(items)
-    )} items (${turns} turns + ${hours.toFixed(2)} hours)`,
+    )} items (${turns} turns${time})`,
     color
   );
 }
@@ -40,7 +41,8 @@ export function printReport(ledger: Ledger): void {
 
   const lines = Object.entries(ledger.lines).map(([label, line]) => {
     const [quest, tag] = label.split("@");
-    return { quest, tag, line };
+    // Leave out the time between runs, when looper wasn't running
+    return { quest, tag, line: label === OUTSIDE ? { ...line, hours: 0 } : line };
   });
   for (const quest of new Set(lines.map((x) => x.quest))) {
     const questLines = lines.filter((x) => x.quest === quest);
