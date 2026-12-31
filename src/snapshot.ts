@@ -9,7 +9,9 @@ import {
   getCampground,
   getCloset,
   getDisplay,
+  getFreePulls,
   getInventory,
+  getNoPulls,
   getShop,
   getStorage,
   Item,
@@ -66,7 +68,7 @@ function getTerrariumEquipment(): { [item: string]: number } {
     .map((fam) => familiarEquippedEquipment(fam))
     .filter((item) => item !== $item`none`);
   return items.reduce(
-    (obj, item) => ({ ...obj, [item.name]: obj[item.name] ?? 0 + 1 }),
+    (obj, item) => ({ ...obj, [item.name]: (obj[item.name] ?? 0) + 1 }),
     {} as { [item: string]: number }
   );
 }
@@ -88,6 +90,8 @@ function myItems(): Map<Item, number> {
   const shop = getShop();
   const closet = getCloset();
   const storage = getStorage();
+  const freePulls = getFreePulls();
+  const noPulls = getNoPulls();
   const camp = getTradeableCampground();
   const terrarium = getTerrariumEquipment();
   const display = getDisplay();
@@ -98,13 +102,15 @@ function myItems(): Map<Item, number> {
     ...shop,
     ...closet,
     ...storage,
+    ...freePulls,
+    ...noPulls,
     ...camp,
     ...terrarium,
     ...display,
   }) {
     overall.set(
       toItem(itemName),
-      [inv, equips, shop, closet, storage, camp, terrarium, display].reduce(
+      [inv, equips, shop, closet, storage, freePulls, noPulls, camp, terrarium, display].reduce(
         (a, b) => a + (b[itemName] ?? 0),
         0
       )
