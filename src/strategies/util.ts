@@ -1,8 +1,8 @@
 import { myAdventures } from "kolmafia";
-import { $familiar, get, withProperties } from "libram";
+import { get } from "libram";
 import { cliExecuteThrow } from "../lib";
 import { areOrgansFull, isOverdrunk, isStooperDrunk } from "../organs";
-import { caldera, stooper } from "./common";
+import { caldera, overdrink, stooper } from "./common";
 import { Strategy } from "./strategy";
 import { LoopTask } from "../engine/engine";
 
@@ -39,16 +39,7 @@ export function createNoBarfStrategy(command: string, overdrunk = false): Strate
         tracking: scriptName,
       },
       stooper(),
-      {
-        name: "Overdrink",
-        completed: () => isOverdrunk(),
-        do: () =>
-          withProperties({ spiceMelangeUsed: true, currentMojoFilters: 3 }, () =>
-            cliExecuteThrow(`CONSUME NIGHTCAP ${ascend ? "NOMEAT" : ""}`)
-          ),
-        outfit: { familiar: $familiar`Stooper` },
-        limit: { tries: 1 },
-      },
+      overdrink(`CONSUME NIGHTCAP ${ascend ? "NOMEAT" : ""}`),
       ...(ascend
         ? [
             caldera(),

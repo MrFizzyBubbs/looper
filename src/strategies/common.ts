@@ -1,7 +1,18 @@
 import { CombatStrategy } from "grimoire-kolmafia";
 import { bjornifyFamiliar, cliExecute, useSkill } from "kolmafia";
-import { $effect, $familiar, $item, $location, $skill, get, Macro, uneffect } from "libram";
-import { areOrgansFull, isStooperDrunk } from "../organs";
+import {
+  $effect,
+  $familiar,
+  $item,
+  $location,
+  $skill,
+  get,
+  Macro,
+  uneffect,
+  withProperties,
+} from "libram";
+import { cliExecuteThrow } from "../lib";
+import { areOrgansFull, isOverdrunk, isStooperDrunk } from "../organs";
 import { LoopTask } from "../engine/engine";
 
 function distillateAdvs(): number {
@@ -14,6 +25,19 @@ export function stooper(): LoopTask {
     ready: () => distillateAdvs() >= 9 && areOrgansFull(),
     completed: () => isStooperDrunk(),
     do: () => cliExecute("drink stillsuit distillate"),
+    limit: { tries: 1 },
+  };
+}
+
+export function overdrink(command: string): LoopTask {
+  return {
+    name: "Overdrink",
+    completed: () => isOverdrunk(),
+    do: () =>
+      withProperties({ spiceMelangeUsed: true, currentMojoFilters: 3 }, () =>
+        cliExecuteThrow(command)
+      ),
+    outfit: { familiar: $familiar`Stooper` },
     limit: { tries: 1 },
   };
 }

@@ -234,3 +234,37 @@ test("batfellow uses every item owned, with only the kickstarts it needs", () =>
     "Mad Liquor",
   ]);
 });
+
+test("each strategy overdrinks with its own command", () => {
+  const overdrink = (strategy, ascend) => {
+    const commands = [];
+    const properties = [];
+    const looper = loadLooper({
+      game: {
+        cliExecute: (command) => commands.push(command.trim()),
+        withProperties: (values, action) => {
+          properties.push(values);
+          return action();
+        },
+      },
+    });
+    const task = looper
+      .load(`src/strategies/${strategy}`)
+      [strategy].tasks(ascend)
+      .find(({ name }) => name === "Overdrink");
+    assert.equal(task.outfit.familiar.name, "Stooper");
+    assert.deepEqual(task.limit, { tries: 1 });
+    task.do();
+    assert.deepEqual(properties, [{ spiceMelangeUsed: true, currentMojoFilters: 3 }]);
+    return commands;
+  };
+
+  assert.deepEqual(overdrink("garbo", true), ["CONSUME NIGHTCAP VALUE 3250"]);
+  assert.deepEqual(overdrink("crimbo", true), ["CONSUME NIGHTCAP VALUE 3250"]);
+  assert.deepEqual(overdrink("chrono", true), ["CONSUME NIGHTCAP NOMEAT"]);
+  assert.deepEqual(overdrink("freecandy", true), ["CONSUME VALUE 15000 NIGHTCAP NOMEAT"]);
+  for (const strategy of ["garbo", "crimbo", "chrono"]) {
+    assert.deepEqual(overdrink(strategy, false), ["CONSUME NIGHTCAP"]);
+  }
+  assert.deepEqual(overdrink("freecandy", false), ["CONSUME VALUE 15000 NIGHTCAP"]);
+});

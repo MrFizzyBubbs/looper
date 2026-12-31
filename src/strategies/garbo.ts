@@ -1,8 +1,8 @@
 import { getWorkshed, Item, myAdventures } from "kolmafia";
-import { $effect, $familiar, $item, get, have, withProperties } from "libram";
+import { $effect, $item, get, have } from "libram";
 import { cliExecuteThrow } from "../lib";
 import { areOrgansFull, isOverdrunk, isStooperDrunk } from "../organs";
-import { caldera, stooper } from "./common";
+import { caldera, overdrink, stooper } from "./common";
 import { Strategy } from "./strategy";
 
 function chooseWorkshed(): Item {
@@ -31,16 +31,7 @@ export const garbo: Strategy = {
       tracking: "Garbo",
     },
     stooper(),
-    {
-      name: "Overdrink",
-      completed: () => isOverdrunk(),
-      do: () =>
-        withProperties({ spiceMelangeUsed: true, currentMojoFilters: 3 }, () =>
-          cliExecuteThrow(`CONSUME NIGHTCAP ${ascend ? "VALUE 3250" : ""}`)
-        ),
-      outfit: { familiar: $familiar`Stooper` },
-      limit: { tries: 1 },
-    },
+    overdrink(`CONSUME NIGHTCAP ${ascend ? "VALUE 3250" : ""}`),
     ...(ascend
       ? [
           caldera(),
