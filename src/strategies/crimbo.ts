@@ -5,9 +5,9 @@ import { LoopTask } from "../engine/engine";
 import { bestTub, mineGiantVein, soak } from "../labyrinth";
 import { cliExecuteThrow } from "../lib";
 import { isStooperDrunk } from "../organs";
+import { garboNobarf } from "./common";
 import { garbo } from "./garbo";
 import { Strategy } from "./strategy";
-import { garboNobarf } from "./util";
 
 // Every element is covered after three tubs.
 const MAX_SOAKS = 3;

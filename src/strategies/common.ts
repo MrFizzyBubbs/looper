@@ -19,6 +19,16 @@ function distillateAdvs(): number {
   return Math.round(get("familiarSweat") ** 0.4);
 }
 
+export function garboNobarf(ascend: boolean): LoopTask {
+  return {
+    name: "Garbo Nobarf",
+    completed: () => (get("_garboCompleted", "") !== "" && areOrgansFull()) || isStooperDrunk(),
+    do: () => cliExecuteThrow(`garbo nobarf ${ascend ? "ascend" : ""}`),
+    limit: { tries: 1 },
+    tracking: "Garbo",
+  };
+}
+
 export function stooper(): LoopTask {
   return {
     name: "Stooper",
