@@ -76,15 +76,17 @@ function defaultGame() {
  * Load looper and grimoire's real code on top of a pretend game.
  * @param options.game Functions from kolmafia, libram and garbo-lib to replace.
  * @param options.modules Looper files to replace, such as { "src/day": { planDay } }.
+ * @param options.realCount Whether to load the real count, instead of one that owns nothing.
  */
-function loadLooper({ game: overrides = {}, modules = {} } = {}) {
+function loadLooper({ game: overrides = {}, modules = {}, realCount = false } = {}) {
   const game = { ...defaultGame(), ...overrides };
   const library = new Proxy(game, {
     get: (target, key) => (key === "__esModule" ? true : key in target ? target[key] : anything()),
   });
+  const emptyCount = { countOwned: () => ({ meat: 0, items: {}, turns: 0, time: 0 }) };
   const replaced = new Map(
     Object.entries({
-      "src/profit/count": { countOwned: () => ({ meat: 0, items: {}, turns: 0, time: 0 }) },
+      ...(realCount ? {} : { "src/profit/count": emptyCount }),
       ...modules,
     }).map(([name, exports]) => [path.join(root, `${name}.ts`), exports])
   );
