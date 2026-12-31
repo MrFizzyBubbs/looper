@@ -2,6 +2,7 @@ import { Args, getTasks } from "grimoire-kolmafia";
 import { print } from "kolmafia";
 import { args } from "./args";
 import { LoopEngine } from "./engine/engine";
+import { printReport } from "./engine/profits";
 import { debug, isDMTDuplicable, rolloverTurns } from "./lib";
 import { planDay } from "./day";
 
@@ -32,6 +33,7 @@ export function main(command?: string): void {
     engine.run();
   } finally {
     engine.destruct();
+    if (!args.debug.list) printReport(engine.ledger);
   }
 
   if (engine.skippedTasks.size > 0) {

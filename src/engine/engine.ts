@@ -4,7 +4,7 @@ import { $effect, get, have, PropertiesManager, set, uneffect } from "libram";
 import { args } from "../args";
 import { debug } from "../lib";
 import { Ledger } from "./ledger";
-import { createLedger, printReport } from "./profits";
+import { createLedger } from "./profits";
 
 export type LoopTask = Task & {
   /** Report this task's profit under this name within its quest, instead of "Other". */
@@ -73,7 +73,6 @@ export class LoopEngine extends Engine<never, LoopTask> {
         // Don't hide the error that stopped the day
         print(`Unable to take the last profit count: ${error}`, "red");
       }
-      printReport(this.ledger);
     }
   }
 
