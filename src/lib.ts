@@ -52,12 +52,6 @@ export function canPickpocket(class_: Class = myClass()): boolean {
   return class_.primestat === $stat`Moxie`;
 }
 
-export function numberWithCommas(x: number): string {
-  const str = x.toString();
-  if (str.includes(".")) return x.toFixed(2);
-  return str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
-
 export function createPermOptions(): { permSkills: Map<Skill, Lifestyle>; neverAbort: boolean } {
   const permedSkills = getPermedSkills();
   return {

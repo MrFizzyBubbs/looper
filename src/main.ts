@@ -33,7 +33,7 @@ export function main(command?: string): void {
     engine.run();
   } finally {
     engine.destruct();
-    if (!args.debug.list) printReport(engine.ledger);
+    if (!args.debug.list) printReport(engine.ledger.report());
   }
 
   if (engine.skippedTasks.size > 0) {

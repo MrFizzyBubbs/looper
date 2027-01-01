@@ -1,5 +1,3 @@
-export const OUTSIDE = "Outside looper";
-
 /** Everything you own at one moment, wherever it is. */
 export type Count = {
   meat: number;
@@ -8,7 +6,10 @@ export type Count = {
   time: number; // Milliseconds
 };
 
-/** The profit booked to one label. */
+/** What profit is booked to: a quest, and a tag within it. Only time outside the script has no tag. */
+export type Label = { quest: string; tag?: string };
+
+/** An amount of profit, with the turns and time it took. */
 export type Line = {
   meat: number;
   items: number;
@@ -16,16 +17,26 @@ export type Line = {
   hours: number;
 };
 
+/** One day of one character, as saved. */
 export type LedgerState = {
+  version: 1; // Increase when the format changes, so old days can still be told apart
   day: string;
-  label: string; // What the time since the last count belongs to
+  label: Label; // What the time since the last count belongs to
   first: Count;
   last: Count;
-  lines: { [label: string]: Line };
+  lines: (Label & Line)[];
+};
+
+export type Report = {
+  quests: { quest: string; total: Line; tags: ({ tag: string } & Line)[] }[];
+  total: Line;
+  /** Each item gained or lost since the day's first count, from most gained to most lost. */
+  items: { name: string; quantity: number; value: number }[];
 };
 
 export type LedgerSource = {
-  today: string;
+  script: string;
+  day: string;
   count: () => Count;
   price: (itemName: string) => number;
   load: () => LedgerState | undefined;
@@ -42,56 +53,94 @@ export class Ledger {
 
   constructor(source: LedgerSource) {
     this.source = source;
-    const saved = source.load();
-    this.state = saved?.day === source.today ? saved : undefined;
-  }
-
-  get lines(): { [label: string]: Line } {
-    return this.state?.lines ?? {};
+    this.state = source.load();
   }
 
   /** Call before each task. Only counts when the label changes. */
-  switchTo(label: string): void {
-    if (label !== this.state?.label) this.count(label);
+  switchTo(quest: string, tag = "Other"): void {
+    const label = { quest, tag };
+    if (!this.state || !isSameLabel(label, this.state.label)) this.count(label);
   }
 
-  /** Call whenever looper exits. After a crash, the saved label is still the one that was running. */
+  /** Call whenever the script exits. After a crash, the saved label is still the one that was running. */
   close(): void {
-    this.count(OUTSIDE);
+    this.count({ quest: this.outside });
   }
 
-  /** The quantity gained or lost of each item since the day's first count. */
-  itemChanges(): { [name: string]: number } {
-    return this.state ? itemDifference(this.state.first, this.state.last) : {};
+  /** The day's profit up to the last count. */
+  report(): Report {
+    // Leave out the time between runs, when the script wasn't running
+    const lines = (this.state?.lines ?? []).map((line) =>
+      line.quest === this.outside ? { ...line, hours: 0 } : line
+    );
+    const quests = [...new Set(lines.map((line) => line.quest))].map((quest) => {
+      const questLines = lines.filter((line) => line.quest === quest);
+      const tags = questLines.flatMap(({ tag, meat, items, turns, hours }) =>
+        tag === undefined ? [] : [{ tag, meat, items, turns, hours }]
+      );
+      return { quest, total: sumLines(questLines), tags };
+    });
+    const changes = this.state ? itemDifference(this.state.first, this.state.last) : {};
+    const items = Object.entries(changes)
+      .map(([name, quantity]) => ({ name, quantity, value: quantity * this.source.price(name) }))
+      .sort((a, b) => b.value - a.value);
+    return { quests, total: sumLines(lines), items };
+  }
+
+  /** What anything between runs is booked to. */
+  private get outside(): string {
+    return `Outside ${this.source.script}`;
   }
 
   /** Book everything since the last count to the current label, then start the next one. */
-  private count(nextLabel: string): void {
+  private count(nextLabel: Label): void {
     const now = this.source.count();
-    const { today: day } = this.source;
-    const next = this.state
+    const next: LedgerState = this.state
       ? { ...this.state, label: nextLabel, last: now, lines: this.book(this.state, now) }
-      : { day, label: nextLabel, first: now, last: now, lines: {} };
+      : {
+          version: 1,
+          day: this.source.day,
+          label: nextLabel,
+          first: now,
+          last: now,
+          lines: [],
+        };
     this.source.save(next);
     this.state = next;
   }
 
-  private book({ label, last, lines }: LedgerState, now: Count): { [label: string]: Line } {
-    const line = lines[label] ?? { meat: 0, items: 0, turns: 0, hours: 0 };
+  private book({ label, last, lines }: LedgerState, now: Count): (Label & Line)[] {
     const itemValue = Object.entries(itemDifference(last, now)).reduce(
       (total, [name, quantity]) => total + quantity * this.source.price(name),
       0
     );
-    return {
-      ...lines,
-      [label]: {
-        meat: line.meat + now.meat - last.meat,
-        items: line.items + itemValue,
-        turns: line.turns + now.turns - last.turns,
-        hours: line.hours + (now.time - last.time) / (1000 * 60 * 60),
-      },
+    const profit = {
+      meat: now.meat - last.meat,
+      items: itemValue,
+      turns: now.turns - last.turns,
+      hours: (now.time - last.time) / (1000 * 60 * 60),
     };
+    if (!lines.some((line) => isSameLabel(line, label))) return [...lines, { ...label, ...profit }];
+    return lines.map((line) =>
+      isSameLabel(line, label) ? { ...label, ...sumLines([line, profit]) } : line
+    );
   }
+}
+
+function isSameLabel(a: Label, b: Label): boolean {
+  return a.quest === b.quest && a.tag === b.tag;
+}
+
+function sumLines(lines: Line[]): Line {
+  return lines.reduce(
+    (total, line) => ({
+      meat: total.meat + line.meat,
+      items: total.items + line.items,
+      turns: total.turns + line.turns,
+      hours: total.hours + line.hours,
+    }),
+    { meat: 0, items: 0, turns: 0, hours: 0 }
+  );
 }
 
 function itemDifference(before: Count, after: Count): { [name: string]: number } {

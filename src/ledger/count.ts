@@ -12,6 +12,7 @@ import {
   getNoPulls,
   getShop,
   getStorage,
+  getWorkshed,
   Item,
   myClosetMeat,
   myFamiliar,
@@ -22,35 +23,8 @@ import {
   toItem,
   totalTurnsPlayed,
 } from "kolmafia";
-import { $item, $items, getFoldGroup, have } from "libram";
+import { $item, $items, GARDEN_ITEMS, getFoldGroup, have } from "libram";
 import { Count } from "./ledger";
-
-const worksheds = [
-  "warbear LP-ROM burner",
-  "warbear jackhammer drill press",
-  "warbear induction oven",
-  "warbear high-efficiency still",
-  "warbear chemistry lab",
-  "warbear auto-anvil",
-  "spinning wheel",
-  "snow machine",
-  "Little Geneticist DNA-Splicing Lab",
-  "portable Mayo Clinic",
-  "Asdon Martin keyfob",
-  "diabolic pizza cube",
-  "cold medicine cabinet",
-];
-
-const gardens = [
-  "packet of pumpkin seeds",
-  "Peppermint Pip Packet",
-  "packet of dragon's teeth",
-  "packet of beer seeds",
-  "packet of winter seeds",
-  "packet of thanksgarden seeds",
-  "packet of tall grass seeds",
-  "packet of mushroom spores",
-];
 
 function getEquipment(): { [item: string]: number } {
   const items = [...new Set(Slot.all().map((slot) => equippedItem(slot)))];
@@ -71,11 +45,12 @@ function getTerrariumEquipment(): { [item: string]: number } {
   );
 }
 
-function getTradeableCampground(): { [item: string]: number } {
-  const itemNames = Object.keys(getCampground()).filter((x) =>
-    [...worksheds, ...gardens].includes(x)
-  );
-  return itemNames.reduce((obj, itemName) => ({ ...obj, [itemName]: 1 }), {});
+/** The installed workshed and planted garden, which aren't in your inventory while in use. */
+function getWorkshedAndGarden(): { [item: string]: number } {
+  const campground = getCampground();
+  const gardens = Object.values(GARDEN_ITEMS).filter((item) => item.name in campground);
+  const inUse = [getWorkshed(), ...gardens].filter((item) => item !== $item`none`);
+  return Object.fromEntries(inUse.map((item) => [item.name, 1]));
 }
 
 function myItems(): Map<Item, number> {
@@ -86,7 +61,7 @@ function myItems(): Map<Item, number> {
   const storage = getStorage();
   const freePulls = getFreePulls();
   const noPulls = getNoPulls();
-  const camp = getTradeableCampground();
+  const camp = getWorkshedAndGarden();
   const terrarium = getTerrariumEquipment();
   const display = getDisplay();
   const overall = new Map<Item, number>();

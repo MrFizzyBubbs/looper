@@ -1,2 +1,4 @@
+export { createLedger } from "./create";
 export { Ledger } from "./ledger";
-export { createLedger, printReport } from "./report";
+export type { Report } from "./ledger";
+export { printReport } from "./report";

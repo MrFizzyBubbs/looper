@@ -4,7 +4,7 @@ const { test } = require("node:test");
 const { loadLooper } = require("./helpers/looper");
 
 /** Run the real count on an account that owns only what is given. */
-function countItems({ familiars = {}, activeFamiliar, places = {} }) {
+function countItems({ familiars = {}, activeFamiliar, workshed = "none", places = {} }) {
   const all = Object.keys(familiars).map((name) => ({ name }));
   const active = all.find(({ name }) => name === activeFamiliar);
   const nothing = { name: "none" };
@@ -30,6 +30,11 @@ function countItems({ familiars = {}, activeFamiliar, places = {} }) {
       getCloset: place("closet"),
       getDisplay: place("display"),
       getCampground: place("campground"),
+      getWorkshed: () => item(workshed),
+      GARDEN_ITEMS: {
+        rock: item("packet of rock seeds"),
+        grass: item("packet of tall grass seeds"),
+      },
       getStorage: place("storage"),
       getFreePulls: place("freePulls"),
       getNoPulls: place("noPulls"),
@@ -80,6 +85,21 @@ test("ascending doesn't change the count", () => {
   const before = countItems({ places: { inventory: { gem: 2, ticket: 3, trophy: 1 } } });
   const after = countItems({
     places: { storage: { gem: 2 }, freePulls: { ticket: 3 }, noPulls: { trophy: 1 } },
+  });
+  assert.deepEqual(after, before);
+});
+
+test("installing a workshed or planting a garden doesn't change the count", () => {
+  const before = countItems({
+    places: { inventory: { "model train set": 1, "packet of rock seeds": 2 } },
+  });
+  const after = countItems({
+    workshed: "model train set",
+    places: {
+      inventory: { "packet of rock seeds": 1 },
+      // KoLmafia gives the garden's age as its seeds' quantity, and lists more than items you own
+      campground: { "model train set": 1, "packet of rock seeds": 5, "groveling gravel": 3 },
+    },
   });
   assert.deepEqual(after, before);
 });

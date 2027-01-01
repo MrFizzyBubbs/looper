@@ -2,7 +2,7 @@ import { Engine, Quest, Task } from "grimoire-kolmafia";
 import { print, userConfirm } from "kolmafia";
 import { $effect, get, have, PropertiesManager, set, uneffect } from "libram";
 import { args } from "../args";
-import { debug } from "../lib";
+import { debug, loopValue } from "../lib";
 import { createLedger, Ledger } from "../ledger";
 
 export type LoopTask = Task & {
@@ -26,7 +26,7 @@ export class LoopEngine extends Engine<never, LoopTask> {
       return task;
     });
     super(tasks);
-    this.ledger = createLedger();
+    this.ledger = createLedger({ script: "looper", price: loopValue });
 
     for (const task of completed_set) {
       if (!this.tasks_by_name.has(task)) debug(`Warning: Unknown completedtask ${task}`);
@@ -80,8 +80,7 @@ export class LoopEngine extends Engine<never, LoopTask> {
       throw `User rejected execution of task ${task.name}`;
     }
 
-    const questName = task.name.split("/")[0];
-    this.ledger.switchTo(`${questName}@${task.tracking ?? "Other"}`);
+    this.ledger.switchTo(task.name.split("/")[0], task.tracking);
     super.execute(task);
   }
 
