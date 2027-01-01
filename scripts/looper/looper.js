@@ -13712,11 +13712,6 @@ function canPickpocket() {
   var class_ = arguments.length > 0 && arguments[0] !== undefined ? arguments[0] : myClass();
   return class_.primestat === $stat(src_lib_templateObject || (src_lib_templateObject = src_lib_taggedTemplateLiteral(["Moxie"])));
 }
-function numberWithCommas(x) {
-  var str = x.toString();
-  if (str.includes(".")) return x.toFixed(2);
-  return str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-}
 function createPermOptions() {
   var permedSkills = (0,external_kolmafia_namespaceObject.getPermedSkills)();
   return {
@@ -13777,47 +13772,49 @@ function rolloverTurns() {
     lost: base - utils_clamp(base, 0, 200)
   };
 }
-;// ./src/snapshot.ts
-function snapshot_typeof(o) { "@babel/helpers - typeof"; return snapshot_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, snapshot_typeof(o); }
-var snapshot_templateObject, snapshot_templateObject2, snapshot_templateObject3, snapshot_templateObject4, snapshot_templateObject5, snapshot_templateObject6, snapshot_templateObject7, snapshot_templateObject8, snapshot_templateObject9, snapshot_templateObject0, snapshot_templateObject1, snapshot_templateObject10, snapshot_templateObject11, snapshot_templateObject12, snapshot_templateObject13, snapshot_templateObject14, snapshot_templateObject15, snapshot_templateObject16, snapshot_templateObject17, snapshot_templateObject18, snapshot_templateObject19, snapshot_templateObject20, snapshot_templateObject21, snapshot_templateObject22, snapshot_templateObject23, snapshot_templateObject24, snapshot_templateObject25, snapshot_templateObject26, snapshot_templateObject27, snapshot_templateObject28, snapshot_templateObject29;
-function snapshot_slicedToArray(r, e) { return snapshot_arrayWithHoles(r) || snapshot_iterableToArrayLimit(r, e) || snapshot_unsupportedIterableToArray(r, e) || snapshot_nonIterableRest(); }
-function snapshot_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function snapshot_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function snapshot_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
-function snapshot_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = snapshot_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
-function snapshot_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function snapshot_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? snapshot_ownKeys(Object(t), !0).forEach(function (r) { snapshot_defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : snapshot_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function snapshot_defineProperty(e, r, t) { return (r = snapshot_toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function snapshot_toPropertyKey(t) { var i = snapshot_toPrimitive(t, "string"); return "symbol" == snapshot_typeof(i) ? i : i + ""; }
-function snapshot_toPrimitive(t, r) { if ("object" != snapshot_typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != snapshot_typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function snapshot_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
-function snapshot_toConsumableArray(r) { return snapshot_arrayWithoutHoles(r) || snapshot_iterableToArray(r) || snapshot_unsupportedIterableToArray(r) || snapshot_nonIterableSpread(); }
-function snapshot_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function snapshot_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return snapshot_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? snapshot_arrayLikeToArray(r, a) : void 0; } }
-function snapshot_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function snapshot_arrayWithoutHoles(r) { if (Array.isArray(r)) return snapshot_arrayLikeToArray(r); }
-function snapshot_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+;// ./src/ledger/count.ts
+function count_typeof(o) { "@babel/helpers - typeof"; return count_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, count_typeof(o); }
+var count_templateObject, count_templateObject2, count_templateObject3, count_templateObject4, count_templateObject5, count_templateObject6, count_templateObject7, count_templateObject8, count_templateObject9, count_templateObject0, count_templateObject1, count_templateObject10, count_templateObject11, count_templateObject12, count_templateObject13, count_templateObject14, count_templateObject15, count_templateObject16, count_templateObject17, count_templateObject18, count_templateObject19, count_templateObject20, count_templateObject21, count_templateObject22, count_templateObject23, count_templateObject24, count_templateObject25, count_templateObject26, count_templateObject27, count_templateObject28, count_templateObject29, count_templateObject30;
+function count_slicedToArray(r, e) { return count_arrayWithHoles(r) || count_iterableToArrayLimit(r, e) || count_unsupportedIterableToArray(r, e) || count_nonIterableRest(); }
+function count_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function count_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
+function count_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function count_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = count_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function count_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function count_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? count_ownKeys(Object(t), !0).forEach(function (r) { count_defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : count_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function count_defineProperty(e, r, t) { return (r = count_toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function count_toPropertyKey(t) { var i = count_toPrimitive(t, "string"); return "symbol" == count_typeof(i) ? i : i + ""; }
+function count_toPrimitive(t, r) { if ("object" != count_typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != count_typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function count_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+function count_toConsumableArray(r) { return count_arrayWithoutHoles(r) || count_iterableToArray(r) || count_unsupportedIterableToArray(r) || count_nonIterableSpread(); }
+function count_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function count_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return count_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? count_arrayLikeToArray(r, a) : void 0; } }
+function count_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function count_arrayWithoutHoles(r) { if (Array.isArray(r)) return count_arrayLikeToArray(r); }
+function count_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
 
-var worksheds = ["warbear LP-ROM burner", "warbear jackhammer drill press", "warbear induction oven", "warbear high-efficiency still", "warbear chemistry lab", "warbear auto-anvil", "spinning wheel", "snow machine", "Little Geneticist DNA-Splicing Lab", "portable Mayo Clinic", "Asdon Martin keyfob", "diabolic pizza cube", "cold medicine cabinet"];
-var snapshot_gardens = ["packet of pumpkin seeds", "Peppermint Pip Packet", "packet of dragon's teeth", "packet of beer seeds", "packet of winter seeds", "packet of thanksgarden seeds", "packet of tall grass seeds", "packet of mushroom spores"];
 function getEquipment() {
-  var items = snapshot_toConsumableArray(new Set(external_kolmafia_namespaceObject.Slot.all().map(slot => (0,external_kolmafia_namespaceObject.equippedItem)(slot))));
+  var items = count_toConsumableArray(new Set(external_kolmafia_namespaceObject.Slot.all().map(slot => (0,external_kolmafia_namespaceObject.equippedItem)(slot))));
   return items.reduce((obj, item) => {
     if ((0,external_kolmafia_namespaceObject.equippedAmount)(item) > 0) obj[item.name] = (0,external_kolmafia_namespaceObject.equippedAmount)(item);
     return obj;
   }, {});
 }
 function getTerrariumEquipment() {
-  var items = external_kolmafia_namespaceObject.Familiar.all().filter(fam => lib_have(fam) && (0,external_kolmafia_namespaceObject.myFamiliar)() !== fam).map(fam => (0,external_kolmafia_namespaceObject.familiarEquippedEquipment)(fam)).filter(item => item !== template_string_$item(snapshot_templateObject || (snapshot_templateObject = snapshot_taggedTemplateLiteral(["none"]))));
+  var items = external_kolmafia_namespaceObject.Familiar.all().filter(fam => lib_have(fam) && (0,external_kolmafia_namespaceObject.myFamiliar)() !== fam).map(fam => (0,external_kolmafia_namespaceObject.familiarEquippedEquipment)(fam)).filter(item => item !== template_string_$item(count_templateObject || (count_templateObject = count_taggedTemplateLiteral(["none"]))));
   return items.reduce((obj, item) => {
     var _obj$item$name;
-    return snapshot_objectSpread(snapshot_objectSpread({}, obj), {}, snapshot_defineProperty({}, item.name, ((_obj$item$name = obj[item.name]) !== null && _obj$item$name !== void 0 ? _obj$item$name : 0) + 1));
+    return count_objectSpread(count_objectSpread({}, obj), {}, count_defineProperty({}, item.name, ((_obj$item$name = obj[item.name]) !== null && _obj$item$name !== void 0 ? _obj$item$name : 0) + 1));
   }, {});
 }
-function getTradeableCampground() {
-  var itemNames = Object.keys((0,external_kolmafia_namespaceObject.getCampground)()).filter(x => [].concat(worksheds, snapshot_gardens).includes(x));
-  return itemNames.reduce((obj, itemName) => snapshot_objectSpread(snapshot_objectSpread({}, obj), {}, snapshot_defineProperty({}, itemName, 1)), {});
+
+/** The installed workshed and planted garden, which aren't in your inventory while in use. */
+function getWorkshedAndGarden() {
+  var campground = (0,external_kolmafia_namespaceObject.getCampground)();
+  var gardens = Object.values(GARDEN_ITEMS).filter(item => item.name in campground);
+  var inUse = [(0,external_kolmafia_namespaceObject.getWorkshed)()].concat(count_toConsumableArray(gardens)).filter(item => item !== template_string_$item(count_templateObject2 || (count_templateObject2 = count_taggedTemplateLiteral(["none"]))));
+  return Object.fromEntries(inUse.map(item => [item.name, 1]));
 }
 function myItems() {
   var inv = (0,external_kolmafia_namespaceObject.getInventory)();
@@ -13827,7 +13824,7 @@ function myItems() {
   var storage = (0,external_kolmafia_namespaceObject.getStorage)();
   var freePulls = (0,external_kolmafia_namespaceObject.getFreePulls)();
   var noPulls = (0,external_kolmafia_namespaceObject.getNoPulls)();
-  var camp = getTradeableCampground();
+  var camp = getWorkshedAndGarden();
   var terrarium = getTerrariumEquipment();
   var display = (0,external_kolmafia_namespaceObject.getDisplay)();
   var overall = new Map();
@@ -13837,7 +13834,7 @@ function myItems() {
       return a + ((_b$itemName = b[itemName]) !== null && _b$itemName !== void 0 ? _b$itemName : 0);
     }, 0));
   };
-  for (var itemName in snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread(snapshot_objectSpread({}, inv), equips), shop), closet), storage), freePulls), noPulls), camp), terrarium), display)) {
+  for (var itemName in count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread(count_objectSpread({}, inv), equips), shop), closet), storage), freePulls), noPulls), camp), terrarium), display)) {
     _loop(itemName);
   }
   return overall;
@@ -13847,14 +13844,14 @@ function myItems() {
 function myItemsByForm() {
   var manyToOne = (primary, mapped) => mapped.map(target => [target, primary]);
   var foldable = item => manyToOne(item, getFoldGroup(item));
-  var itemMappings = new Map([].concat(snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject2 || (snapshot_templateObject2 = snapshot_taggedTemplateLiteral(["liar's pants"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject3 || (snapshot_templateObject3 = snapshot_taggedTemplateLiteral(["ice pick"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject4 || (snapshot_templateObject4 = snapshot_taggedTemplateLiteral(["Spooky Putty sheet"]))), [template_string_$item(snapshot_templateObject5 || (snapshot_templateObject5 = snapshot_taggedTemplateLiteral(["Spooky Putty monster"])))].concat(snapshot_toConsumableArray(getFoldGroup(template_string_$item(snapshot_templateObject6 || (snapshot_templateObject6 = snapshot_taggedTemplateLiteral(["Spooky Putty sheet"])))))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject7 || (snapshot_templateObject7 = snapshot_taggedTemplateLiteral(["stinky cheese sword"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject8 || (snapshot_templateObject8 = snapshot_taggedTemplateLiteral(["naughty paper shuriken"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject9 || (snapshot_templateObject9 = snapshot_taggedTemplateLiteral(["Loathing Legion knife"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject0 || (snapshot_templateObject0 = snapshot_taggedTemplateLiteral(["deceased crimbo tree"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject1 || (snapshot_templateObject1 = snapshot_taggedTemplateLiteral(["makeshift turban"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject10 || (snapshot_templateObject10 = snapshot_taggedTemplateLiteral(["turtle wax shield"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject11 || (snapshot_templateObject11 = snapshot_taggedTemplateLiteral(["metallic foil bow"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject12 || (snapshot_templateObject12 = snapshot_taggedTemplateLiteral(["ironic moustache"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject13 || (snapshot_templateObject13 = snapshot_taggedTemplateLiteral(["bugged balaclava"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject14 || (snapshot_templateObject14 = snapshot_taggedTemplateLiteral(["toggle switch (Bartend)"]))))), snapshot_toConsumableArray(foldable(template_string_$item(snapshot_templateObject15 || (snapshot_templateObject15 = snapshot_taggedTemplateLiteral(["mushroom cap"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject16 || (snapshot_templateObject16 = snapshot_taggedTemplateLiteral(["can of Rain-Doh"]))), template_string_$items(snapshot_templateObject17 || (snapshot_templateObject17 = snapshot_taggedTemplateLiteral(["empty Rain-Doh can"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject18 || (snapshot_templateObject18 = snapshot_taggedTemplateLiteral(["meteorite fragment"]))), template_string_$items(snapshot_templateObject19 || (snapshot_templateObject19 = snapshot_taggedTemplateLiteral(["meteorite earring, meteorite necklace, meteorite ring"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject20 || (snapshot_templateObject20 = snapshot_taggedTemplateLiteral(["Sneaky Pete's leather jacket"]))), template_string_$items(snapshot_templateObject21 || (snapshot_templateObject21 = snapshot_taggedTemplateLiteral(["Sneaky Pete's leather jacket (collar popped)"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject22 || (snapshot_templateObject22 = snapshot_taggedTemplateLiteral(["Boris's Helm"]))), template_string_$items(snapshot_templateObject23 || (snapshot_templateObject23 = snapshot_taggedTemplateLiteral(["Boris's Helm (askew)"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject24 || (snapshot_templateObject24 = snapshot_taggedTemplateLiteral(["Jarlsberg's pan"]))), template_string_$items(snapshot_templateObject25 || (snapshot_templateObject25 = snapshot_taggedTemplateLiteral(["Jarlsberg's pan (Cosmic portal mode)"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject26 || (snapshot_templateObject26 = snapshot_taggedTemplateLiteral(["tiny plastic sword"]))), template_string_$items(snapshot_templateObject27 || (snapshot_templateObject27 = snapshot_taggedTemplateLiteral(["grogtini, bodyslam, dirty martini, vesper, cherry bomb, sangria del diablo"]))))), snapshot_toConsumableArray(manyToOne(template_string_$item(snapshot_templateObject28 || (snapshot_templateObject28 = snapshot_taggedTemplateLiteral(["earthenware muffin tin"]))), template_string_$items(snapshot_templateObject29 || (snapshot_templateObject29 = snapshot_taggedTemplateLiteral(["blueberry muffin, bran muffin, chocolate chip muffin"])))))));
+  var itemMappings = new Map([].concat(count_toConsumableArray(foldable(template_string_$item(count_templateObject3 || (count_templateObject3 = count_taggedTemplateLiteral(["liar's pants"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject4 || (count_templateObject4 = count_taggedTemplateLiteral(["ice pick"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject5 || (count_templateObject5 = count_taggedTemplateLiteral(["Spooky Putty sheet"]))), [template_string_$item(count_templateObject6 || (count_templateObject6 = count_taggedTemplateLiteral(["Spooky Putty monster"])))].concat(count_toConsumableArray(getFoldGroup(template_string_$item(count_templateObject7 || (count_templateObject7 = count_taggedTemplateLiteral(["Spooky Putty sheet"])))))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject8 || (count_templateObject8 = count_taggedTemplateLiteral(["stinky cheese sword"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject9 || (count_templateObject9 = count_taggedTemplateLiteral(["naughty paper shuriken"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject0 || (count_templateObject0 = count_taggedTemplateLiteral(["Loathing Legion knife"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject1 || (count_templateObject1 = count_taggedTemplateLiteral(["deceased crimbo tree"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject10 || (count_templateObject10 = count_taggedTemplateLiteral(["makeshift turban"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject11 || (count_templateObject11 = count_taggedTemplateLiteral(["turtle wax shield"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject12 || (count_templateObject12 = count_taggedTemplateLiteral(["metallic foil bow"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject13 || (count_templateObject13 = count_taggedTemplateLiteral(["ironic moustache"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject14 || (count_templateObject14 = count_taggedTemplateLiteral(["bugged balaclava"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject15 || (count_templateObject15 = count_taggedTemplateLiteral(["toggle switch (Bartend)"]))))), count_toConsumableArray(foldable(template_string_$item(count_templateObject16 || (count_templateObject16 = count_taggedTemplateLiteral(["mushroom cap"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject17 || (count_templateObject17 = count_taggedTemplateLiteral(["can of Rain-Doh"]))), template_string_$items(count_templateObject18 || (count_templateObject18 = count_taggedTemplateLiteral(["empty Rain-Doh can"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject19 || (count_templateObject19 = count_taggedTemplateLiteral(["meteorite fragment"]))), template_string_$items(count_templateObject20 || (count_templateObject20 = count_taggedTemplateLiteral(["meteorite earring, meteorite necklace, meteorite ring"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject21 || (count_templateObject21 = count_taggedTemplateLiteral(["Sneaky Pete's leather jacket"]))), template_string_$items(count_templateObject22 || (count_templateObject22 = count_taggedTemplateLiteral(["Sneaky Pete's leather jacket (collar popped)"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject23 || (count_templateObject23 = count_taggedTemplateLiteral(["Boris's Helm"]))), template_string_$items(count_templateObject24 || (count_templateObject24 = count_taggedTemplateLiteral(["Boris's Helm (askew)"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject25 || (count_templateObject25 = count_taggedTemplateLiteral(["Jarlsberg's pan"]))), template_string_$items(count_templateObject26 || (count_templateObject26 = count_taggedTemplateLiteral(["Jarlsberg's pan (Cosmic portal mode)"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject27 || (count_templateObject27 = count_taggedTemplateLiteral(["tiny plastic sword"]))), template_string_$items(count_templateObject28 || (count_templateObject28 = count_taggedTemplateLiteral(["grogtini, bodyslam, dirty martini, vesper, cherry bomb, sangria del diablo"]))))), count_toConsumableArray(manyToOne(template_string_$item(count_templateObject29 || (count_templateObject29 = count_taggedTemplateLiteral(["earthenware muffin tin"]))), template_string_$items(count_templateObject30 || (count_templateObject30 = count_taggedTemplateLiteral(["blueberry muffin, bran muffin, chocolate chip muffin"])))))));
   var inventory = new Map();
-  var _iterator = snapshot_createForOfIteratorHelper(myItems().entries()),
+  var _iterator = count_createForOfIteratorHelper(myItems().entries()),
     _step;
   try {
     for (_iterator.s(); !(_step = _iterator.n()).done;) {
       var _itemMappings$get, _inventory$get;
-      var _step$value = snapshot_slicedToArray(_step.value, 2),
+      var _step$value = count_slicedToArray(_step.value, 2),
         _item = _step$value[0],
         quantity = _step$value[1];
       var mappedItem = (_itemMappings$get = itemMappings.get(_item)) !== null && _itemMappings$get !== void 0 ? _itemMappings$get : _item;
@@ -13878,14 +13875,18 @@ function countOwned() {
     time: (0,external_kolmafia_namespaceObject.nowToInt)()
   };
 }
-;// ./src/engine/ledger.ts
+;// ./src/ledger/ledger.ts
 function ledger_typeof(o) { "@babel/helpers - typeof"; return ledger_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, ledger_typeof(o); }
 function ledger_slicedToArray(r, e) { return ledger_arrayWithHoles(r) || ledger_iterableToArrayLimit(r, e) || ledger_unsupportedIterableToArray(r, e) || ledger_nonIterableRest(); }
 function ledger_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function ledger_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return ledger_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? ledger_arrayLikeToArray(r, a) : void 0; } }
-function ledger_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function ledger_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
 function ledger_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+function ledger_toConsumableArray(r) { return ledger_arrayWithoutHoles(r) || ledger_iterableToArray(r) || ledger_unsupportedIterableToArray(r) || ledger_nonIterableSpread(); }
+function ledger_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function ledger_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return ledger_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? ledger_arrayLikeToArray(r, a) : void 0; } }
+function ledger_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function ledger_arrayWithoutHoles(r) { if (Array.isArray(r)) return ledger_arrayLikeToArray(r); }
+function ledger_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function ledger_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
 function ledger_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ledger_ownKeys(Object(t), !0).forEach(function (r) { ledger_defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ledger_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
 function ledger_classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
@@ -13894,11 +13895,13 @@ function ledger_createClass(e, r, t) { return r && ledger_defineProperties(e.pro
 function ledger_defineProperty(e, r, t) { return (r = ledger_toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
 function ledger_toPropertyKey(t) { var i = ledger_toPrimitive(t, "string"); return "symbol" == ledger_typeof(i) ? i : i + ""; }
 function ledger_toPrimitive(t, r) { if ("object" != ledger_typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != ledger_typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-var OUTSIDE = "Outside looper";
-
 /** Everything you own at one moment, wherever it is. */
 
-/** The profit booked to one label. */
+/** What profit is booked to: a quest, and a tag within it. Only time outside the script has no tag. */
+
+/** An amount of profit, with the turns and time it took. */
+
+/** One day of one character, as saved. */
 
 /**
  * Tracks the day's profit by comparing counts of what you own. Each count ends one line and starts
@@ -13910,36 +13913,84 @@ var Ledger = /*#__PURE__*/function () {
     ledger_defineProperty(this, "source", void 0);
     ledger_defineProperty(this, "state", void 0);
     this.source = source;
-    var saved = source.load();
-    this.state = (saved === null || saved === void 0 ? void 0 : saved.day) === source.today ? saved : undefined;
+    this.state = source.load();
   }
+
+  /** Call before each task. Only counts when the label changes. */
   return ledger_createClass(Ledger, [{
-    key: "lines",
-    get: function get() {
-      var _this$state$lines, _this$state;
-      return (_this$state$lines = (_this$state = this.state) === null || _this$state === void 0 ? void 0 : _this$state.lines) !== null && _this$state$lines !== void 0 ? _this$state$lines : {};
-    }
-
-    /** Call before each task. Only counts when the label changes. */
-  }, {
     key: "switchTo",
-    value: function switchTo(label) {
-      var _this$state2;
-      if (label !== ((_this$state2 = this.state) === null || _this$state2 === void 0 ? void 0 : _this$state2.label)) this.count(label);
+    value: function switchTo(quest) {
+      var tag = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : "Other";
+      var label = {
+        quest: quest,
+        tag: tag
+      };
+      if (!this.state || !isSameLabel(label, this.state.label)) this.count(label);
     }
 
-    /** Call whenever looper exits. After a crash, the saved label is still the one that was running. */
+    /** Call whenever the script exits. After a crash, the saved label is still the one that was running. */
   }, {
     key: "close",
     value: function close() {
-      this.count(OUTSIDE);
+      this.count({
+        quest: this.outside
+      });
     }
 
-    /** The quantity gained or lost of each item since the day's first count. */
+    /** The day's profit up to the last count. */
   }, {
-    key: "itemChanges",
-    value: function itemChanges() {
-      return this.state ? itemDifference(this.state.first, this.state.last) : {};
+    key: "report",
+    value: function report() {
+      var _this$state$lines, _this$state;
+      // Leave out the time between runs, when the script wasn't running
+      var lines = ((_this$state$lines = (_this$state = this.state) === null || _this$state === void 0 ? void 0 : _this$state.lines) !== null && _this$state$lines !== void 0 ? _this$state$lines : []).map(line => line.quest === this.outside ? ledger_objectSpread(ledger_objectSpread({}, line), {}, {
+        hours: 0
+      }) : line);
+      var quests = ledger_toConsumableArray(new Set(lines.map(line => line.quest))).map(quest => {
+        var questLines = lines.filter(line => line.quest === quest);
+        var tags = questLines.flatMap(_ref => {
+          var tag = _ref.tag,
+            meat = _ref.meat,
+            items = _ref.items,
+            turns = _ref.turns,
+            hours = _ref.hours;
+          return tag === undefined ? [] : [{
+            tag: tag,
+            meat: meat,
+            items: items,
+            turns: turns,
+            hours: hours
+          }];
+        });
+        return {
+          quest: quest,
+          total: sumLines(questLines),
+          tags: tags
+        };
+      });
+      var changes = this.state ? itemDifference(this.state.first, this.state.last) : {};
+      var items = Object.entries(changes).map(_ref2 => {
+        var _ref3 = ledger_slicedToArray(_ref2, 2),
+          name = _ref3[0],
+          quantity = _ref3[1];
+        return {
+          name: name,
+          quantity: quantity,
+          value: quantity * this.source.price(name)
+        };
+      }).sort((a, b) => b.value - a.value);
+      return {
+        quests: quests,
+        total: sumLines(lines),
+        items: items
+      };
+    }
+
+    /** What anything between runs is booked to. */
+  }, {
+    key: "outside",
+    get: function get() {
+      return "Outside ".concat(this.source.script);
     }
 
     /** Book everything since the last count to the current label, then start the next one. */
@@ -13947,89 +13998,91 @@ var Ledger = /*#__PURE__*/function () {
     key: "count",
     value: function count(nextLabel) {
       var now = this.source.count();
-      var day = this.source.today;
       var next = this.state ? ledger_objectSpread(ledger_objectSpread({}, this.state), {}, {
         label: nextLabel,
         last: now,
         lines: this.book(this.state, now)
       }) : {
-        day: day,
+        version: 1,
+        day: this.source.day,
         label: nextLabel,
         first: now,
         last: now,
-        lines: {}
+        lines: []
       };
       this.source.save(next);
       this.state = next;
     }
   }, {
     key: "book",
-    value: function book(_ref, now) {
-      var _lines$label;
-      var label = _ref.label,
-        last = _ref.last,
-        lines = _ref.lines;
-      var line = (_lines$label = lines[label]) !== null && _lines$label !== void 0 ? _lines$label : {
-        meat: 0,
-        items: 0,
-        turns: 0,
-        hours: 0
-      };
-      var itemValue = Object.entries(itemDifference(last, now)).reduce((total, _ref2) => {
-        var _ref3 = ledger_slicedToArray(_ref2, 2),
-          name = _ref3[0],
-          quantity = _ref3[1];
+    value: function book(_ref4, now) {
+      var label = _ref4.label,
+        last = _ref4.last,
+        lines = _ref4.lines;
+      var itemValue = Object.entries(itemDifference(last, now)).reduce((total, _ref5) => {
+        var _ref6 = ledger_slicedToArray(_ref5, 2),
+          name = _ref6[0],
+          quantity = _ref6[1];
         return total + quantity * this.source.price(name);
       }, 0);
-      return ledger_objectSpread(ledger_objectSpread({}, lines), {}, ledger_defineProperty({}, label, {
-        meat: line.meat + now.meat - last.meat,
-        items: line.items + itemValue,
-        turns: line.turns + now.turns - last.turns,
-        hours: line.hours + (now.time - last.time) / (1000 * 60 * 60)
-      }));
+      var profit = {
+        meat: now.meat - last.meat,
+        items: itemValue,
+        turns: now.turns - last.turns,
+        hours: (now.time - last.time) / (1000 * 60 * 60)
+      };
+      if (!lines.some(line => isSameLabel(line, label))) return [].concat(ledger_toConsumableArray(lines), [ledger_objectSpread(ledger_objectSpread({}, label), profit)]);
+      return lines.map(line => isSameLabel(line, label) ? ledger_objectSpread(ledger_objectSpread({}, label), sumLines([line, profit])) : line);
     }
   }]);
 }();
+function isSameLabel(a, b) {
+  return a.quest === b.quest && a.tag === b.tag;
+}
+function sumLines(lines) {
+  return lines.reduce((total, line) => ({
+    meat: total.meat + line.meat,
+    items: total.items + line.items,
+    turns: total.turns + line.turns,
+    hours: total.hours + line.hours
+  }), {
+    meat: 0,
+    items: 0,
+    turns: 0,
+    hours: 0
+  });
+}
 function itemDifference(before, after) {
   var names = Object.keys(ledger_objectSpread(ledger_objectSpread({}, before.items), after.items));
   return Object.fromEntries(names.map(name => {
     var _after$items$name, _before$items$name;
     return [name, ((_after$items$name = after.items[name]) !== null && _after$items$name !== void 0 ? _after$items$name : 0) - ((_before$items$name = before.items[name]) !== null && _before$items$name !== void 0 ? _before$items$name : 0)];
-  }).filter(_ref4 => {
-    var _ref5 = ledger_slicedToArray(_ref4, 2),
-      quantity = _ref5[1];
+  }).filter(_ref7 => {
+    var _ref8 = ledger_slicedToArray(_ref7, 2),
+      quantity = _ref8[1];
     return quantity !== 0;
   }));
 }
-;// ./src/engine/profits.ts
-function profits_typeof(o) { "@babel/helpers - typeof"; return profits_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, profits_typeof(o); }
-function profits_toConsumableArray(r) { return profits_arrayWithoutHoles(r) || profits_iterableToArray(r) || profits_unsupportedIterableToArray(r) || profits_nonIterableSpread(); }
-function profits_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function profits_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function profits_arrayWithoutHoles(r) { if (Array.isArray(r)) return profits_arrayLikeToArray(r); }
-function profits_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = profits_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
-function profits_ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function profits_objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? profits_ownKeys(Object(t), !0).forEach(function (r) { profits_defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : profits_ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function profits_defineProperty(e, r, t) { return (r = profits_toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function profits_toPropertyKey(t) { var i = profits_toPrimitive(t, "string"); return "symbol" == profits_typeof(i) ? i : i + ""; }
-function profits_toPrimitive(t, r) { if ("object" != profits_typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != profits_typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function profits_slicedToArray(r, e) { return profits_arrayWithHoles(r) || profits_iterableToArrayLimit(r, e) || profits_unsupportedIterableToArray(r, e) || profits_nonIterableRest(); }
-function profits_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function profits_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return profits_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? profits_arrayLikeToArray(r, a) : void 0; } }
-function profits_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function profits_iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (null != t) { var e, n, i, u, a = [], f = !0, o = !1; try { if (i = (t = t.call(r)).next, 0 === l) { if (Object(t) !== t) return; f = !1; } else for (; !(f = (e = i.call(t)).done) && (a.push(e.value), a.length !== l); f = !0); } catch (r) { o = !0, n = r; } finally { try { if (!f && null != t.return && (u = t.return(), Object(u) !== u)) return; } finally { if (o) throw n; } } return a; } }
-function profits_arrayWithHoles(r) { if (Array.isArray(r)) return r; }
+;// ./src/ledger/create.ts
 
 
 
 
-
-function createLedger() {
-  var path = "profit/".concat((0,external_kolmafia_namespaceObject.myName)(), "/ledger.json");
+/**
+ * Open today's ledger for the current character.
+ * @param options.script The script's name, which keeps its ledgers apart from other scripts'.
+ * @param options.price What one of an item is worth, in meat.
+ */
+function createLedger(options) {
+  var script = options.script,
+    _price = options.price;
+  var day = (0,external_kolmafia_namespaceObject.todayToString)();
+  var path = "ledger/".concat((0,external_kolmafia_namespaceObject.myName)(), "/").concat(script, "/").concat(day, ".json");
   return new Ledger({
-    today: (0,external_kolmafia_namespaceObject.todayToString)(),
+    script: script,
+    day: day,
     count: countOwned,
-    price: itemName => loopValue((0,external_kolmafia_namespaceObject.toItem)(itemName)),
+    price: itemName => _price((0,external_kolmafia_namespaceObject.toItem)(itemName)),
     // fileToBuffer returns an empty string for files that don't exist
     load: () => {
       var _JSON$parse;
@@ -14038,87 +14091,72 @@ function createLedger() {
     save: state => (0,external_kolmafia_namespaceObject.bufferToFile)(JSON.stringify(state), path)
   });
 }
-function sumLines(lines) {
-  return {
-    meat: utils_sumNumbers(lines.map(line => line.meat)),
-    items: utils_sumNumbers(lines.map(line => line.items)),
-    turns: utils_sumNumbers(lines.map(line => line.turns)),
-    hours: utils_sumNumbers(lines.map(line => line.hours))
-  };
+;// ./src/ledger/report.ts
+var _excluded = ["tag"];
+function _objectWithoutProperties(e, t) { if (null == e) return {}; var o, r, i = _objectWithoutPropertiesLoose(e, t); if (Object.getOwnPropertySymbols) { var n = Object.getOwnPropertySymbols(e); for (r = 0; r < n.length; r++) o = n[r], -1 === t.indexOf(o) && {}.propertyIsEnumerable.call(e, o) && (i[o] = e[o]); } return i; }
+function _objectWithoutPropertiesLoose(r, e) { if (null == r) return {}; var t = {}; for (var n in r) if ({}.hasOwnProperty.call(r, n)) { if (-1 !== e.indexOf(n)) continue; t[n] = r[n]; } return t; }
+function report_toConsumableArray(r) { return report_arrayWithoutHoles(r) || report_iterableToArray(r) || report_unsupportedIterableToArray(r) || report_nonIterableSpread(); }
+function report_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function report_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function report_arrayWithoutHoles(r) { if (Array.isArray(r)) return report_arrayLikeToArray(r); }
+function report_createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = report_unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function report_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return report_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? report_arrayLikeToArray(r, a) : void 0; } }
+function report_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
+
+function numberWithCommas(x) {
+  var str = x.toString();
+  if (str.includes(".")) return x.toFixed(2);
+  return str.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
-function printLine(name, _ref, color) {
-  var meat = _ref.meat,
-    items = _ref.items,
-    turns = _ref.turns,
-    hours = _ref.hours;
-  var time = name === OUTSIDE ? "" : " + ".concat(hours.toFixed(2), " hours");
+function printLine(name, line, color) {
+  var showHours = arguments.length > 3 && arguments[3] !== undefined ? arguments[3] : true;
+  var meat = line.meat,
+    items = line.items,
+    turns = line.turns,
+    hours = line.hours;
+  var time = showHours ? " + ".concat(hours.toFixed(2), " hours") : "";
   (0,external_kolmafia_namespaceObject.print)("".concat(name, ": ").concat(numberWithCommas(meat), " meat + ").concat(numberWithCommas(Math.round(items)), " items (").concat(turns, " turns").concat(time, ")"), color);
 }
-function printReport(ledger) {
+function printReport(_ref) {
+  var quests = _ref.quests,
+    total = _ref.total,
+    items = _ref.items;
   (0,external_kolmafia_namespaceObject.print)("");
   (0,external_kolmafia_namespaceObject.print)("== Daily Loop Profit ==");
-  var lines = Object.entries(ledger.lines).map(_ref2 => {
-    var _ref3 = profits_slicedToArray(_ref2, 2),
-      label = _ref3[0],
-      line = _ref3[1];
-    var _label$split = label.split("@"),
-      _label$split2 = profits_slicedToArray(_label$split, 2),
-      quest = _label$split2[0],
-      tag = _label$split2[1];
-    // Leave out the time between runs, when looper wasn't running
-    return {
-      quest: quest,
-      tag: tag,
-      line: label === OUTSIDE ? profits_objectSpread(profits_objectSpread({}, line), {}, {
-        hours: 0
-      }) : line
-    };
-  });
-  var _iterator = profits_createForOfIteratorHelper(new Set(lines.map(x => x.quest))),
+  var _iterator = report_createForOfIteratorHelper(quests),
     _step;
   try {
-    var _loop = function _loop() {
-      var quest = _step.value;
-      var questLines = lines.filter(x => x.quest === quest);
-      printLine(quest, sumLines(questLines.map(x => x.line)), "blue");
-      var _iterator2 = profits_createForOfIteratorHelper(questLines),
+    for (_iterator.s(); !(_step = _iterator.n()).done;) {
+      var _step$value = _step.value,
+        quest = _step$value.quest,
+        _total = _step$value.total,
+        tags = _step$value.tags;
+      // Time outside the script has no tags, and its hours are left out
+      printLine(quest, _total, "blue", tags.length > 0);
+      var _iterator2 = report_createForOfIteratorHelper(tags),
         _step2;
       try {
         for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
-          var _step2$value = _step2.value,
-            tag = _step2$value.tag,
-            line = _step2$value.line;
-          if (tag) printLine("* ".concat(tag), line, "green");
+          var _ref2 = _step2.value;
+          var tag = _ref2.tag,
+            line = _objectWithoutProperties(_ref2, _excluded);
+          printLine("* ".concat(tag), line, "green");
         }
       } catch (err) {
         _iterator2.e(err);
       } finally {
         _iterator2.f();
       }
-    };
-    for (_iterator.s(); !(_step = _iterator.n()).done;) {
-      _loop();
     }
   } catch (err) {
     _iterator.e(err);
   } finally {
     _iterator.f();
   }
-  var total = sumLines(lines.map(x => x.line));
   printLine("Total", total, "black");
   (0,external_kolmafia_namespaceObject.print)("So far today, you have generated ".concat(numberWithCommas(Math.round(total.meat + total.items)), " meat"));
-  var items = Object.entries(ledger.itemChanges()).map(_ref4 => {
-    var _ref5 = profits_slicedToArray(_ref4, 2),
-      name = _ref5[0],
-      quantity = _ref5[1];
-    return {
-      name: name,
-      quantity: quantity,
-      value: quantity * loopValue((0,external_kolmafia_namespaceObject.toItem)(name))
-    };
-  }).sort((a, b) => b.value - a.value);
   (0,external_kolmafia_namespaceObject.print)("Extreme Items:");
-  for (var _i = 0, _arr = [].concat(profits_toConsumableArray(items.slice(0, 5)), profits_toConsumableArray(items.slice(5).slice(-5))); _i < _arr.length; _i++) {
+  for (var _i = 0, _arr = [].concat(report_toConsumableArray(items.slice(0, 5)), report_toConsumableArray(items.slice(5).slice(-5))); _i < _arr.length; _i++) {
     var _arr$_i = _arr[_i],
       name = _arr$_i.name,
       quantity = _arr$_i.quantity,
@@ -14126,6 +14164,10 @@ function printReport(ledger) {
     (0,external_kolmafia_namespaceObject.print)("".concat(numberWithCommas(quantity), " ").concat(name, " worth ").concat(numberWithCommas(Math.round(value)), " total"));
   }
 }
+;// ./src/ledger/index.ts
+
+
+
 ;// ./src/engine/engine.ts
 var engine_engine_templateObject, engine_templateObject2;
 function engine_engine_typeof(o) { "@babel/helpers - typeof"; return engine_engine_typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, engine_engine_typeof(o); }
@@ -14173,7 +14215,10 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
     engine_engine_defineProperty(_this, "ledger", void 0);
     /** Optional tasks that were not ready when their turn came and have not run since. */
     engine_engine_defineProperty(_this, "skippedTasks", new Set());
-    _this.ledger = createLedger();
+    _this.ledger = createLedger({
+      script: "looper",
+      price: loopValue
+    });
     var _iterator = engine_engine_createForOfIteratorHelper(completed_set),
       _step;
     try {
@@ -14252,12 +14297,10 @@ var LoopEngine = /*#__PURE__*/function (_Engine) {
   }, {
     key: "execute",
     value: function execute(task) {
-      var _task$tracking;
       if (args.debug.confirm && !(0,external_kolmafia_namespaceObject.userConfirm)("Executing ".concat(task.name, ", continue?"))) {
         throw "User rejected execution of task ".concat(task.name);
       }
-      var questName = task.name.split("/")[0];
-      this.ledger.switchTo("".concat(questName, "@").concat((_task$tracking = task.tracking) !== null && _task$tracking !== void 0 ? _task$tracking : "Other"));
+      this.ledger.switchTo(task.name.split("/")[0], task.tracking);
       engine_superPropGet(LoopEngine, "execute", this, 3)([task]);
     }
   }, {
@@ -17086,78 +17129,15 @@ function smolQuest() {
   };
 }
 ;// ./src/strategies/common.ts
-var strategies_common_templateObject, strategies_common_templateObject2, strategies_common_templateObject3, strategies_common_templateObject4, strategies_common_templateObject5, strategies_common_templateObject6, strategies_common_templateObject7, strategies_common_templateObject8, strategies_common_templateObject9, strategies_common_templateObject0, strategies_common_templateObject1, strategies_common_templateObject10;
+var strategies_common_templateObject, strategies_common_templateObject2, strategies_common_templateObject3, strategies_common_templateObject4, strategies_common_templateObject5, strategies_common_templateObject6, strategies_common_templateObject7, strategies_common_templateObject8, strategies_common_templateObject9, strategies_common_templateObject0, strategies_common_templateObject1, strategies_common_templateObject10, strategies_common_templateObject11;
 function strategies_common_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
+
 
 
 
 
 function distillateAdvs() {
   return Math.round(Math.pow(property_get("familiarSweat"), 0.4));
-}
-function stooper() {
-  return {
-    name: "Stooper",
-    ready: () => distillateAdvs() >= 9 && areOrgansFull(),
-    completed: () => isStooperDrunk(),
-    do: () => (0,external_kolmafia_namespaceObject.cliExecute)("drink stillsuit distillate"),
-    limit: {
-      tries: 1
-    }
-  };
-}
-function caldera() {
-  return {
-    name: "Caldera",
-    completed: () => property_get("hallowienerVolcoino"),
-    prepare: () => {
-      (0,external_kolmafia_namespaceObject.bjornifyFamiliar)(template_string_$familiar(strategies_common_templateObject || (strategies_common_templateObject = strategies_common_taggedTemplateLiteral(["Warbear Drone"]))));
-      (0,external_kolmafia_namespaceObject.useSkill)(template_string_$skill(strategies_common_templateObject2 || (strategies_common_templateObject2 = strategies_common_taggedTemplateLiteral(["Cannelloni Cocoon"]))));
-    },
-    do: template_string_$location(strategies_common_templateObject3 || (strategies_common_templateObject3 = strategies_common_taggedTemplateLiteral(["The Bubblin' Caldera"]))),
-    post: () => {
-      if (property_get("hallowienerVolcoino")) uneffect(template_string_$effect(strategies_common_templateObject4 || (strategies_common_templateObject4 = strategies_common_taggedTemplateLiteral(["Drenched in Lava"]))));
-    },
-    acquire: [{
-      item: template_string_$item(strategies_common_templateObject5 || (strategies_common_templateObject5 = strategies_common_taggedTemplateLiteral(["heat-resistant sheet metal"]))),
-      price: 5000,
-      optional: true
-    }],
-    outfit: {
-      weapon: template_string_$item(strategies_common_templateObject6 || (strategies_common_templateObject6 = strategies_common_taggedTemplateLiteral(["June cleaver"]))),
-      offhand: template_string_$item(strategies_common_templateObject7 || (strategies_common_templateObject7 = strategies_common_taggedTemplateLiteral(["Drunkula's wineglass"]))),
-      back: template_string_$item(strategies_common_templateObject8 || (strategies_common_templateObject8 = strategies_common_taggedTemplateLiteral(["Buddy Bjorn"]))),
-      acc1: template_string_$item(strategies_common_templateObject9 || (strategies_common_templateObject9 = strategies_common_taggedTemplateLiteral(["lucky gold ring"]))),
-      acc2: template_string_$item(strategies_common_templateObject0 || (strategies_common_templateObject0 = strategies_common_taggedTemplateLiteral(["mafia thumb ring"]))),
-      acc3: template_string_$item(strategies_common_templateObject1 || (strategies_common_templateObject1 = strategies_common_taggedTemplateLiteral(["Mr. Screege's spectacles"]))),
-      familiar: template_string_$familiar(strategies_common_templateObject10 || (strategies_common_templateObject10 = strategies_common_taggedTemplateLiteral(["Puck Man"]))),
-      modifier: "mainstat"
-    },
-    combat: new CombatStrategy().macro(Macro.attack().repeat()),
-    limit: {
-      tries: 10
-    } // Clear intro adventure
-  };
-}
-;// ./src/strategies/util.ts
-var util_templateObject;
-function util_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
-function util_toConsumableArray(r) { return util_arrayWithoutHoles(r) || util_iterableToArray(r) || util_unsupportedIterableToArray(r) || util_nonIterableSpread(); }
-function util_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
-function util_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return util_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? util_arrayLikeToArray(r, a) : void 0; } }
-function util_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
-function util_arrayWithoutHoles(r) { if (Array.isArray(r)) return util_arrayLikeToArray(r); }
-function util_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
-
-
-
-
-function capitalize(word) {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-function getScriptName(command) {
-  return capitalize(command.split(" ")[0]);
 }
 function garboNobarf(ascend) {
   return {
@@ -17170,47 +17150,98 @@ function garboNobarf(ascend) {
     tracking: "Garbo"
   };
 }
-function createNoBarfStrategy(command) {
-  var overdrunk = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : false;
-  var scriptName = getScriptName(command);
+function stooper() {
   return {
-    name: scriptName,
-    tasks: ascend => [garboNobarf(ascend), {
-      name: scriptName,
-      completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() === 0 || isStooperDrunk(),
-      do: () => cliExecuteThrow(command),
-      limit: {
-        tries: 1
-      },
-      tracking: scriptName
-    }, stooper(), {
-      name: "Overdrink",
-      completed: () => isOverdrunk(),
-      do: () => withProperties({
-        spiceMelangeUsed: true,
-        currentMojoFilters: 3
-      }, () => cliExecuteThrow("CONSUME NIGHTCAP ".concat(ascend ? "NOMEAT" : ""))),
-      outfit: {
-        familiar: template_string_$familiar(util_templateObject || (util_templateObject = util_taggedTemplateLiteral(["Stooper"])))
-      },
-      limit: {
-        tries: 1
-      }
-    }].concat(util_toConsumableArray(ascend ? [caldera(), {
-      name: "Overdrunk",
-      ready: () => isOverdrunk(),
-      completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() === 0,
-      do: () => cliExecuteThrow(overdrunk ? command : "garbo ascend"),
-      limit: {
-        tries: 1
-      },
-      tracking: scriptName
-    }] : []))
+    name: "Stooper",
+    ready: () => distillateAdvs() >= 9 && areOrgansFull(),
+    completed: () => isStooperDrunk(),
+    do: () => (0,external_kolmafia_namespaceObject.cliExecute)("drink stillsuit distillate"),
+    limit: {
+      tries: 1
+    }
+  };
+}
+function overdrink(command) {
+  return {
+    name: "Overdrink",
+    completed: () => isOverdrunk(),
+    do: () => withProperties({
+      spiceMelangeUsed: true,
+      currentMojoFilters: 3
+    }, () => cliExecuteThrow(command)),
+    outfit: {
+      familiar: template_string_$familiar(strategies_common_templateObject || (strategies_common_templateObject = strategies_common_taggedTemplateLiteral(["Stooper"])))
+    },
+    limit: {
+      tries: 1
+    }
+  };
+}
+function caldera() {
+  return {
+    name: "Caldera",
+    completed: () => property_get("hallowienerVolcoino"),
+    prepare: () => {
+      (0,external_kolmafia_namespaceObject.bjornifyFamiliar)(template_string_$familiar(strategies_common_templateObject2 || (strategies_common_templateObject2 = strategies_common_taggedTemplateLiteral(["Warbear Drone"]))));
+      (0,external_kolmafia_namespaceObject.useSkill)(template_string_$skill(strategies_common_templateObject3 || (strategies_common_templateObject3 = strategies_common_taggedTemplateLiteral(["Cannelloni Cocoon"]))));
+    },
+    do: template_string_$location(strategies_common_templateObject4 || (strategies_common_templateObject4 = strategies_common_taggedTemplateLiteral(["The Bubblin' Caldera"]))),
+    post: () => {
+      if (property_get("hallowienerVolcoino")) uneffect(template_string_$effect(strategies_common_templateObject5 || (strategies_common_templateObject5 = strategies_common_taggedTemplateLiteral(["Drenched in Lava"]))));
+    },
+    acquire: [{
+      item: template_string_$item(strategies_common_templateObject6 || (strategies_common_templateObject6 = strategies_common_taggedTemplateLiteral(["heat-resistant sheet metal"]))),
+      price: 5000,
+      optional: true
+    }],
+    outfit: {
+      weapon: template_string_$item(strategies_common_templateObject7 || (strategies_common_templateObject7 = strategies_common_taggedTemplateLiteral(["June cleaver"]))),
+      offhand: template_string_$item(strategies_common_templateObject8 || (strategies_common_templateObject8 = strategies_common_taggedTemplateLiteral(["Drunkula's wineglass"]))),
+      back: template_string_$item(strategies_common_templateObject9 || (strategies_common_templateObject9 = strategies_common_taggedTemplateLiteral(["Buddy Bjorn"]))),
+      acc1: template_string_$item(strategies_common_templateObject0 || (strategies_common_templateObject0 = strategies_common_taggedTemplateLiteral(["lucky gold ring"]))),
+      acc2: template_string_$item(strategies_common_templateObject1 || (strategies_common_templateObject1 = strategies_common_taggedTemplateLiteral(["mafia thumb ring"]))),
+      acc3: template_string_$item(strategies_common_templateObject10 || (strategies_common_templateObject10 = strategies_common_taggedTemplateLiteral(["Mr. Screege's spectacles"]))),
+      familiar: template_string_$familiar(strategies_common_templateObject11 || (strategies_common_templateObject11 = strategies_common_taggedTemplateLiteral(["Puck Man"]))),
+      modifier: "mainstat"
+    },
+    combat: new CombatStrategy().macro(Macro.attack().repeat()),
+    limit: {
+      tries: 10
+    } // Clear intro adventure
   };
 }
 ;// ./src/strategies/chrono.ts
+function chrono_toConsumableArray(r) { return chrono_arrayWithoutHoles(r) || chrono_iterableToArray(r) || chrono_unsupportedIterableToArray(r) || chrono_nonIterableSpread(); }
+function chrono_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function chrono_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return chrono_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? chrono_arrayLikeToArray(r, a) : void 0; } }
+function chrono_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
+function chrono_arrayWithoutHoles(r) { if (Array.isArray(r)) return chrono_arrayLikeToArray(r); }
+function chrono_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 
-var chrono = createNoBarfStrategy("chrono", true);
+
+
+
+var chrono = {
+  name: "chrono",
+  tasks: ascend => [garboNobarf(ascend), {
+    name: "Chrono",
+    completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() === 0 || isStooperDrunk(),
+    do: () => cliExecuteThrow("chrono"),
+    limit: {
+      tries: 1
+    },
+    tracking: "Chrono"
+  }, stooper(), overdrink("CONSUME NIGHTCAP ".concat(ascend ? "NOMEAT" : ""))].concat(chrono_toConsumableArray(ascend ? [caldera(), {
+    name: "Overdrunk",
+    ready: () => isOverdrunk(),
+    completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() === 0,
+    do: () => cliExecuteThrow("chrono"),
+    limit: {
+      tries: 1
+    },
+    tracking: "Chrono"
+  }] : []))
+};
 ;// ./src/labyrinth.ts
 function labyrinth_slicedToArray(r, e) { return labyrinth_arrayWithHoles(r) || labyrinth_iterableToArrayLimit(r, e) || labyrinth_unsupportedIterableToArray(r, e) || labyrinth_nonIterableRest(); }
 function labyrinth_nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -17383,7 +17414,7 @@ function soak(tub) {
   }
 }
 ;// ./src/strategies/garbo.ts
-var garbo_templateObject, garbo_templateObject2, garbo_templateObject3, garbo_templateObject4, garbo_templateObject5, garbo_templateObject6, garbo_templateObject7;
+var garbo_templateObject, garbo_templateObject2, garbo_templateObject3, garbo_templateObject4, garbo_templateObject5, garbo_templateObject6;
 function garbo_toConsumableArray(r) { return garbo_arrayWithoutHoles(r) || garbo_iterableToArray(r) || garbo_unsupportedIterableToArray(r) || garbo_nonIterableSpread(); }
 function garbo_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function garbo_unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return garbo_arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? garbo_arrayLikeToArray(r, a) : void 0; } }
@@ -17415,20 +17446,7 @@ var garbo = {
       tries: 1
     },
     tracking: "Garbo"
-  }, stooper(), {
-    name: "Overdrink",
-    completed: () => isOverdrunk(),
-    do: () => withProperties({
-      spiceMelangeUsed: true,
-      currentMojoFilters: 3
-    }, () => cliExecuteThrow("CONSUME NIGHTCAP ".concat(ascend ? "VALUE 3250" : ""))),
-    outfit: {
-      familiar: template_string_$familiar(garbo_templateObject7 || (garbo_templateObject7 = garbo_taggedTemplateLiteral(["Stooper"])))
-    },
-    limit: {
-      tries: 1
-    }
-  }].concat(garbo_toConsumableArray(ascend ? [caldera(), {
+  }, stooper(), overdrink("CONSUME NIGHTCAP ".concat(ascend ? "VALUE 3250" : ""))].concat(garbo_toConsumableArray(ascend ? [caldera(), {
     name: "Overdrunk",
     ready: () => isOverdrunk(),
     completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() === 0,
@@ -17450,7 +17468,6 @@ function crimbo_unsupportedIterableToArray(r, a) { if (r) { if ("string" == type
 function crimbo_iterableToArray(r) { if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"]) return Array.from(r); }
 function crimbo_arrayWithoutHoles(r) { if (Array.isArray(r)) return crimbo_arrayLikeToArray(r); }
 function crimbo_arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-
 
 
 
@@ -17525,7 +17542,7 @@ var crimbo = {
   tasks: ascend => [garboNobarf(ascend), crimboStep("Crimbo Towers", () => cliExecuteThrow("crimbo mode=towers")), crimboStep("Crimbo Giant Vein", giantVein), crimboStep("Crimbo Piles", () => cliExecuteThrow("crimbo mode=piles")), crimboStep("Crimbo Tub Piles", tubPiles), crimboStep("Crimbo Veins", () => cliExecuteThrow("crimbo mode=vein element=physical"))].concat(crimbo_toConsumableArray(garbo.tasks(ascend)))
 };
 ;// ./src/strategies/freecandy.ts
-var freecandy_templateObject, freecandy_templateObject2, freecandy_templateObject3;
+var freecandy_templateObject, freecandy_templateObject2;
 function freecandy_taggedTemplateLiteral(e, t) { return t || (t = e.slice(0)), Object.freeze(Object.defineProperties(e, { raw: { value: Object.freeze(t) } })); }
 function freecandy_toConsumableArray(r) { return freecandy_arrayWithoutHoles(r) || freecandy_iterableToArray(r) || freecandy_unsupportedIterableToArray(r) || freecandy_nonIterableSpread(); }
 function freecandy_nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
@@ -17574,26 +17591,13 @@ var freecandy = {
       tries: 1
     },
     tracking: "Freecandy"
-  }, stooper(), {
-    name: "Overdrink",
-    completed: () => isOverdrunk(),
-    do: () => withProperties({
-      spiceMelangeUsed: true,
-      currentMojoFilters: 3
-    }, () => cliExecuteThrow("CONSUME VALUE ".concat(args.minor.halloweenvoa, " NIGHTCAP ").concat(ascend ? "NOMEAT" : ""))),
-    outfit: {
-      familiar: template_string_$familiar(freecandy_templateObject2 || (freecandy_templateObject2 = freecandy_taggedTemplateLiteral(["Stooper"])))
-    },
-    limit: {
-      tries: 1
-    }
-  }].concat(freecandy_toConsumableArray(ascend ? [caldera()] : []), [{
+  }, stooper(), overdrink("CONSUME VALUE ".concat(args.minor.halloweenvoa, " NIGHTCAP ").concat(ascend ? "NOMEAT" : ""))].concat(freecandy_toConsumableArray(ascend ? [caldera()] : []), [{
     name: "Overdrunk",
     ready: () => isOverdrunk(),
     completed: () => (0,external_kolmafia_namespaceObject.myAdventures)() < 5,
     do: () => cliExecuteThrow("freecandy"),
     outfit: {
-      familiar: template_string_$familiar(freecandy_templateObject3 || (freecandy_templateObject3 = freecandy_taggedTemplateLiteral(["Reagnimated Gnome"])))
+      familiar: template_string_$familiar(freecandy_templateObject2 || (freecandy_templateObject2 = freecandy_taggedTemplateLiteral(["Reagnimated Gnome"])))
     },
     limit: {
       tries: 1
@@ -17750,7 +17754,7 @@ function main(command) {
     engine.run();
   } finally {
     engine.destruct();
-    if (!args.debug.list) printReport(engine.ledger);
+    if (!args.debug.list) printReport(engine.ledger.report());
   }
   if (engine.skippedTasks.size > 0) {
     (0,external_kolmafia_namespaceObject.print)("Skipped optional tasks:");
