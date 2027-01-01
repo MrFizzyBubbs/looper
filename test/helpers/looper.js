@@ -86,7 +86,7 @@ function loadLooper({ game: overrides = {}, modules = {}, realCount = false } = 
   const emptyCount = { countOwned: () => ({ meat: 0, items: {}, turns: 0, time: 0 }) };
   const replaced = new Map(
     Object.entries({
-      ...(realCount ? {} : { "src/profit/count": emptyCount }),
+      ...(realCount ? {} : { "src/ledger/count": emptyCount }),
       ...modules,
     }).map(([name, exports]) => [path.join(root, `${name}.ts`), exports])
   );
@@ -100,7 +100,10 @@ function loadLooper({ game: overrides = {}, modules = {}, realCount = false } = 
       const requireFrom = (name) => {
         if (["kolmafia", "libram", "garbo-lib"].includes(name)) return library;
         if (name === "grimoire-kolmafia") return load(grimoire);
-        return load(path.join(path.dirname(file), name + path.extname(file)));
+        const target = path.join(path.dirname(file), name);
+        const extension = path.extname(file);
+        const isFile = fs.existsSync(target + extension);
+        return load(isFile ? target + extension : path.join(target, `index${extension}`));
       };
       compile(file)(requireFrom, module, module.exports);
     }

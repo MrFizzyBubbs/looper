@@ -1,7 +1,7 @@
 /* eslint-env node */
 const assert = require("node:assert/strict");
 const { beforeEach, test } = require("node:test");
-const { Ledger, OUTSIDE } = require("../src/profit/ledger.ts");
+const { Ledger, OUTSIDE } = require("../src/ledger/ledger.ts");
 
 const HOUR = 1000 * 60 * 60;
 const prices = { gem: 100, sword: 7 };

@@ -32,7 +32,7 @@ function runLooper(command, { game = {}, work = () => undefined } = {}) {
     game: { print: (line = "") => output.push(line), ...game },
     modules: {
       "src/day": { planDay: () => ({ quests: [{ name: "Quest", tasks }] }) },
-      "src/profit/count": {
+      "src/ledger/count": {
         countOwned: () => {
           counts++;
           return { ...account };

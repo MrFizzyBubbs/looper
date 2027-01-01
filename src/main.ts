@@ -2,7 +2,7 @@ import { Args, getTasks } from "grimoire-kolmafia";
 import { print } from "kolmafia";
 import { args } from "./args";
 import { LoopEngine } from "./engine/engine";
-import { printReport } from "./profit/report";
+import { printReport } from "./ledger";
 import { debug, isDMTDuplicable, rolloverTurns } from "./lib";
 import { planDay } from "./day";
 

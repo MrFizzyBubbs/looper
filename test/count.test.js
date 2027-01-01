@@ -35,7 +35,7 @@ function countItems({ familiars = {}, activeFamiliar, places = {} }) {
       getNoPulls: place("noPulls"),
     },
   });
-  return looper.load("src/profit/count").countOwned().items;
+  return looper.load("src/ledger/count").countOwned().items;
 }
 
 test("gear is counted once for every familiar wearing it", () => {
