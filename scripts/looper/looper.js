@@ -17539,7 +17539,7 @@ function tubPiles() {
 }
 var crimbo = {
   name: "crimbo",
-  tasks: ascend => [garboNobarf(ascend), crimboStep("Crimbo Towers", () => cliExecuteThrow("crimbo mode=towers")), crimboStep("Crimbo Giant Vein", giantVein), crimboStep("Crimbo Piles", () => cliExecuteThrow("crimbo mode=piles")), crimboStep("Crimbo Tub Piles", tubPiles), crimboStep("Crimbo Veins", () => cliExecuteThrow("crimbo mode=vein element=physical"))].concat(crimbo_toConsumableArray(garbo.tasks(ascend)))
+  tasks: ascend => [garboNobarf(ascend), crimboStep("Crimbo Towers", () => cliExecuteThrow("crimbo mode=towers")), crimboStep("Crimbo Giant Vein", giantVein), crimboStep("Crimbo Piles", () => cliExecuteThrow("crimbo mode=piles")), crimboStep("Crimbo Tub Piles", tubPiles)].concat(crimbo_toConsumableArray(garbo.tasks(ascend)))
 };
 ;// ./src/strategies/freecandy.ts
 var freecandy_templateObject, freecandy_templateObject2;
