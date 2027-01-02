@@ -86,7 +86,6 @@ export const crimbo: Strategy = {
     crimboStep("Crimbo Giant Vein", giantVein),
     crimboStep("Crimbo Piles", () => cliExecuteThrow("crimbo mode=piles")),
     crimboStep("Crimbo Tub Piles", tubPiles),
-    crimboStep("Crimbo Veins", () => cliExecuteThrow("crimbo mode=vein element=physical")),
     ...garbo.tasks(ascend),
   ],
 };
